@@ -33,4 +33,4 @@ library, and plays, but it has no access to the device media store.
 
 The repository keeps its old name so that the published address stays the
 same; the contents are the current payload. The release this mirrors is
-`MixMind-V14-release.apk`.
+`MixMind-V15-release.apk`.

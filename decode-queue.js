@@ -476,15 +476,18 @@
   /**
    * Measures a song on the worker.
    *
-   * <p>The sound is handed over and never copied again: the worker gets the
-   * very same memory, so handing a song over costs nothing.
+   * <p>The sound is handed over and not copied: the worker gets the very
+   * same memory, so handing a song over costs nothing.
+   *
+   * <p>Memory that is handed over cannot be given back, so this is a one
+   * way road.  If the worker cannot do the work after the sound has gone
+   * there, the sound is read from the phone again and measured on the
+   * screen's own thread instead.
    */
   function analyzeInWorker(buffer){
     const worker=getWorker();
     if(!worker) return Promise.reject(new Error('no worker'));
     const source=buffer.getChannelData(0);
-    const samples=new Float32Array(source.length);
-    samples.set(source);
     const job=++_jobSeq;
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>{cleanup();reject(new Error('the measuring took too long'))},WORKER_TIMEOUT_MS);
@@ -498,8 +501,8 @@
       const cleanup=()=>{clearTimeout(timer);try{worker.removeEventListener('message',onMessage)}catch(e){}};
       worker.addEventListener('message',onMessage);
       try{
-        worker.postMessage({type:'analyze',job:job,samples:samples,sampleRate:buffer.sampleRate,
-                           length:buffer.length,duration:buffer.duration},[samples.buffer]);
+        worker.postMessage({type:'analyze',job:job,samples:source,sampleRate:buffer.sampleRate,
+                           length:buffer.length,duration:buffer.duration},[source.buffer]);
       }catch(e){cleanup();reject(e)}
     });
   }
@@ -534,14 +537,40 @@
   }
 
   /**
-   * Measures a song, and says what came out of it.
+   * The sound of a song, read from the phone a second time.
+   *
+   * <p>Used only when the measuring was handed to the worker and the
+   * worker took the sound with it and then could not do the work.  The
+   * sound is read again, so the measuring can still be done on the
+   * screen's own thread.
    */
-  async function measure(buffer){
+  async function reloadSong(track,ctx){
+    const again=await readSongBytes(track);
+    const buf=await ctx.decodeAudioData(again);
+    return makeBuffer(buf.getChannelData(0),buf.sampleRate,buf.length,buf.duration);
+  }
+
+  /**
+   * Measures a song, and says what came out of it.
+   *
+   * @param buffer the sound of the song
+   * @param reload reads the sound again, when it is needed
+   */
+  async function measure(buffer,reload){
     let result=null;
     try{
       result=await analyzeInWorker(buffer);
     }catch(e){
-      try{result=await analyzeOnScreen(buffer)}catch(e2){throw e2}
+      // The worker may have taken the sound with it.  If it did, the
+      // sound is read from the phone again; if it did not, the sound is
+      // still here and is used as it is.
+      let fallback=buffer;
+      const samples=buffer.getChannelData(0);
+      if(!samples||samples.length===0){
+        if(!reload)throw e;
+        fallback=await reload();
+      }
+      try{result=await analyzeOnScreen(fallback)}catch(e2){throw e2}
     }
     const bpmConfidence=Number(result.beatGrid&&result.beatGrid.confidence)||0.2;
     const keyConfidence=Number(result.analysisConfidence&&result.analysisConfidence.key)||0.2;
@@ -588,8 +617,9 @@
       if(!bytes||!window.FileEngine)throw new Error('Audio analysis could not decode this local file; no synthetic BPM/key was assigned.');
       const ctx=getAudioCtx();
       const buf=await ctx.decodeAudioData(bytes);
-      const measured=await measure(makeBuffer(new Float32Array(buf.getChannelData(0)),
-                                             buf.sampleRate,buf.length,buf.duration));
+      const measured=await measure(makeBuffer(buf.getChannelData(0),
+                                             buf.sampleRate,buf.length,buf.duration),
+                                  ()=>reloadSong(track,ctx));
       track={...track,...measured,state:'analyzed',analyzed:true,analyzing:false,
         analyzedAt:Date.now(),analyzedMs:Date.now()-t0};
       store.upsertTrack(track);publishAnalysis(track); emit();

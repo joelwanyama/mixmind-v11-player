@@ -409,7 +409,7 @@ html.mm-redesign .mm-launch-sub { color: var(--mm-muted); }
     flex-direction: row; align-items: center; gap: 8px; padding: 0 17px;
     background: var(--mm-bg); border: 0; border-bottom: 1px solid var(--mm-line);
   }
-  html.mm-redesign .nav-logo { min-height: 42px; gap: 9px; padding: 0; font-size: 16px; }
+  html.mm-redesign .nav-logo { min-height: 44px; gap: 9px; padding: 0; font-size: 16px; }
   html.mm-redesign .mm-brand-mark { width: 29px; height: 29px; flex-basis: 29px; border-radius: 9px; }
   html.mm-redesign .mm-brand-mark svg { width: 17px; height: 17px; }
   html.mm-redesign .mm-brand-copy small { margin-top: 3px; font-size: 8px; }
