@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="mm-redesign">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
@@ -376,6 +376,20 @@ body.sheet-open .nav{opacity:0;pointer-events:none;transition:opacity .18s ease}
 @keyframes qRise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .q-stagger .row.compact.q-row{animation-delay:calc(var(--i,0)*18ms)}
 .mix-stagger .mix-item{animation-delay:calc(var(--i,0)*22ms)}
+/* The pairs that blend well.  Two covers and the change between them. */
+.join-list{display:grid;grid-template-columns:1fr;gap:10px}
+.join-card{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--b);border-radius:16px;background:var(--s);cursor:pointer;min-height:64px}
+.join-card:hover{border-color:var(--a);background:var(--e)}
+.join-art{width:46px;height:46px;flex:0 0 46px;border-radius:10px;overflow:hidden;background:var(--e);display:grid;place-items:center;font-size:16px;color:var(--m)}
+.join-art img{width:100%;height:100%;object-fit:cover}
+.join-body{flex:1;min-width:0}
+.join-key{font-size:12px;font-weight:800;color:var(--a)}
+.join-title{font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.join-sub{font-size:11px;color:var(--m);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* An artist has a round picture and a folder has a folder, so that the
+   list says what each row is before it is read. */
+.row-art.round{border-radius:50%}
+.row-art.folder{background:transparent;font-size:20px}
 .mp-stagger .mp-row{animation-delay:calc(var(--i,0)*14ms)}
 @media (prefers-reduced-motion:reduce){
   .row.compact.q-row,.mix-item,.mp-row{animation:none}
@@ -491,6 +505,7 @@ body.sheet-open .sheet-wash{opacity:1}
 .sheet.video-mode .sheet-art-wrap::after{content:"\25B6";position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:rgba(255,255,255,.5)}
 
 </style>
+<link rel="stylesheet" href="mixmind-player-transformation/ui.css">
 <script src="mixmind-tempo-confidence.js"></script>
 <script src="file-engine.js"></script>
 <script src="mixmind-everywhere.js"></script>
@@ -576,30 +591,33 @@ body.sheet-open .sheet-wash{opacity:1}
   <!-- LIBRARY VIEW -->
   <div id="view-library" class="view active">
     <div class="sec">
-      <div class="head"><h2>Li<span class="em">brary</span></h2><div style="display:flex;gap:6px;align-items:center"><span class="badge" id="libraryCount">—</span><button class="btn btn-g" id="libraryBrowseToggle" aria-expanded="true" onclick="toggleLibraryBrowse()">⌃ Browse options</button><button type="button" class="btn btn-g" id="libraryVideosToggle" aria-pressed="false" title="Show videos in the library" onclick="toggleVideosInLibrary()" style="height:28px;padding:0 10px;font-size:12px">▣ Videos</button><button class="btn btn-g" style="height:28px;padding:0 10px;font-size:12px" onclick="handleScan()" id="scanBtn">↺ Scan</button></div></div>
-      <div id="libraryBrowsePanel">
-      <div class="lib-bar">
-        <input id="librarySearch" placeholder="Search tracks, artists, albums…" oninput="onSearch(this.value)" />
-        <select id="librarySort" aria-label="Sort tracks" onchange="sortLibrary(this.value)"><option value="dateAdded">Recently added</option><option value="title">Title</option><option value="artist">Artist</option></select><span class="badge" id="libraryFilterLabel">Tracks</span>
-      </div>
+      <div class="head"><h2>Li<span class="em">brary</span></h2><div style="display:flex;gap:6px;align-items:center"><span class="badge" id="libraryCount">—</span><button type="button" class="btn btn-g" id="libraryVideosToggle" aria-pressed="false" title="Show videos in the library" onclick="toggleVideosInLibrary()" style="height:28px;padding:0 10px;font-size:12px">▣ Videos</button><button class="btn btn-g" style="height:28px;padding:0 10px;font-size:12px" onclick="handleScan()" id="scanBtn">↺ Scan</button></div></div>
+      <!-- The way into the library.  It is always here.  Nothing a person
+           needs is hidden behind a button, and nothing has to be scrolled
+           past to reach the songs, the albums or the artists. -->
       <div class="tabs-wrap" id="libraryTabsWrap">
-      <div class="tabs" id="libraryTabs">
-        <button class="tab active" data-filter="all" onclick="filterLibrary('all', this)">Tr<span class="em">acks</span></button>
-        <button class="tab" data-filter="album" onclick="filterLibrary('album', this)">Al<span class="em">bums</span></button>
-        <button class="tab" data-filter="artist" onclick="filterLibrary('artist', this)">Art<span class="em">ists</span></button>
-        <button class="tab" data-filter="genre" onclick="filterLibrary('genre', this)">Gen<span class="em">res</span></button>
-        <button class="tab" data-filter="folder" onclick="filterLibrary('folder', this)">Fol<span class="em">ders</span></button>
-        <button class="tab" data-filter="fav" onclick="filterLibrary('fav', this)">♥ <span class="em">Liked</span></button>
-        <button class="tab" data-filter="most" onclick="filterLibrary('most', this)">★ Most <span class="em">played</span></button>
+      <div class="tabs" id="libraryTabs" role="tablist" aria-label="Browse your library">
+        <button class="tab active" role="tab" data-filter="all" onclick="filterLibrary('all', this)">Tr<span class="em">acks</span></button>
+        <button class="tab" role="tab" data-filter="album" onclick="filterLibrary('album', this)">Al<span class="em">bums</span></button>
+        <button class="tab" role="tab" data-filter="artist" onclick="filterLibrary('artist', this)">Art<span class="em">ists</span></button>
+        <button class="tab" role="tab" data-filter="genre" onclick="filterLibrary('genre', this)">Gen<span class="em">res</span></button>
+        <button class="tab" role="tab" data-filter="folder" onclick="filterLibrary('folder', this)">Fol<span class="em">ders</span></button>
       </div>
       </div>
+      <div class="lib-bar">
+        <input id="librarySearch" placeholder="Search your library…" oninput="onSearch(this.value)" />
+        <select id="librarySort" aria-label="Sort tracks" onchange="sortLibrary(this.value)"><option value="dateAdded">Recently added</option><option value="title">Title</option><option value="artist">Artist</option></select>
       </div>
 
       <div id="decodeStatus" style="display:none;align-items:center;gap:10px;padding:8px 10px;background:var(--e);border:1px solid var(--b);border-radius:12px;margin-bottom:12px">
         <span id="decodeState" style="flex:1;font-size:12px;color:var(--m)">Analysing</span>
+        <button type="button" class="btn btn-g" id="decodeScopeBtn" style="min-height:36px;padding:0 12px;font-size:12px" onclick="toggleDecodeScope()" title="Measure only the songs in the queue, or every song in your library">Queue</button>
         <button type="button" class="btn btn-g" id="decodePauseBtn" style="min-height:36px;padding:0 12px;font-size:12px" onclick="toggleDecodePause()">⏸</button>
       </div>
-      <div id="libraryRails"></div>
+      <!-- The songs come first.  The browse rails are a way of finding
+           something to play, but a person who has come to pick a song
+           should not have to scroll past albums and artists to reach the
+           list. -->
       <div class="grid" id="libraryGrid"></div>
       <section id="groupDetail" class="group-detail" style="display:none"></section>
       <div id="emptyState" class="empty">Your music appears here after a scan.</div>
@@ -654,6 +672,13 @@ body.sheet-open .sheet-wash{opacity:1}
         </div>
         <div id="savedMixList" class="mix-stagger"></div>
         <div id="savedMixEmpty" class="q-empty">No mixes yet. Save the queue you are listening to and it stays here.</div>
+      </section>
+      <section class="mix-folder" id="joinPairsFolder">
+        <div class="mix-folder-head">
+          <div class="mix-folder-title"><div class="folder-icon">⇄</div><div><h3>Pairs that blend well</h3><div class="sub">Two songs that sit well together</div></div></div>
+        </div>
+        <div id="joinPairsList" class="join-list"></div>
+        <div id="joinPairsEmpty" class="q-empty">Measure a few songs and the pairs that sit well together are found here.</div>
       </section>
       <section style="margin-top:16px">
         <div class="head" style="margin:0 0 6px"><h2 style="font-size:14px">History</h2><button class="btn btn-g" style="height:30px;font-size:11px" onclick="openSave()">Save session</button></div>
@@ -760,13 +785,19 @@ body.sheet-open .sheet-wash{opacity:1}
     <div style="margin-top:12px;padding:12px;background:var(--e);border:1px solid var(--b);border-radius:12px" id="foldersSection">
       <div style="display:flex;align-items:center;gap:10px">
         <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:15px">Music folders</div>
+          <div style="font-weight:700;font-size:15px">Library folders</div>
           <div id="folderSummary" style="font-size:12px;color:var(--m);margin-top:3px"></div>
         </div>
         <button type="button" class="btn btn-g" id="foldersToggle" aria-expanded="true" aria-controls="foldersBody" onclick="toggleFoldersSection()" style="min-height:40px;flex:0 0 auto">⌃ Hide</button>
       </div>
       <div id="foldersBody">
+        <div class="mm-folder-tools">
+          <input id="folderSearch" type="search" aria-label="Search folders" placeholder="Search folders…" oninput="searchFolderChoices(this.value)">
+          <div id="folderPageSummary" aria-live="polite"></div>
+        </div>
+        <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px">Music and video folders are both listed here. Switch a folder off and the songs and the videos in it are left out.</div>
         <div id="folderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
+        <button type="button" class="btn btn-g mm-folder-more" id="folderShowMore" onclick="showMoreFolderChoices()" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more folders</button>
         <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" style="flex:1;justify-content:center;min-height:44px" onclick="applyFolderChoices()">Apply</button><button class="btn btn-g" style="min-height:44px" onclick="clearFolderFilter()">All on</button></div>
       </div>
     </div>
@@ -821,6 +852,21 @@ const MMPrefs=(()=>{
   function bridge(){try{return (typeof AndroidBridge!=='undefined'&&AndroidBridge&&typeof AndroidBridge.getPreferences==='function')?AndroidBridge:null}catch(e){return null}}
   function nativeValue(key){if(!snapshot)return undefined;const v=snapshot[key];return v===undefined?undefined:v}
   /**
+   * Whether two copies of a choice are the same choice.
+   *
+   * <p>The native store keeps a yes or a no as a yes or a no, and the web
+   * copy keeps it as the character "1" or the character "0".  The two are
+   * the same choice, so a value that has not moved is not written again.
+   */
+  function sameValue(a,b){
+    if(a===b)return true;
+    const yes=v=>v===true||v==='true'||v==='1';
+    const no=v=>v===false||v==='false'||v==='0';
+    if(yes(a))return yes(b);
+    if(no(a))return no(b);
+    return false;
+  }
+  /**
    * Writes one value to the native store.
    *
    * <p>The copy the app reads from is changed as well.  Without this the
@@ -833,7 +879,7 @@ const MMPrefs=(()=>{
     // A choice that is already in the store is not written again.  Every
     // write is a synchronous call into the phone, and a filter change or a
     // keystroke was making one of them for a value that had not moved.
-    if(snapshot&&snapshot[key]===text)return;
+    if(snapshot&&sameValue(snapshot[key],text))return;
     if(snapshot)snapshot[key]=text;
     const b=bridge();if(!b)return;
     try{if(typeof b.setPreference==='function')b.setPreference(key,text)}catch(e){}
@@ -917,7 +963,9 @@ const MMPrefs=(()=>{
         if(value===undefined||value===null)value=nativeRaw(NATIVE_KEYS[local]);
         if(value===undefined||value===null)continue;
         if(local==='mm.transitionDuration')ls.set(local,String(value));
-        else ls.set(local,value==='true'?'1':value==='false'?'0':String(value));
+        // A yes or a no is kept the same way in the web copy, whatever
+        // kind the native store handed it over in.
+        else ls.set(local,value===true?'1':value===false?'0':value==='true'?'1':value==='false'?'0':String(value));
       }
     }
     return snapshot||{};
@@ -926,7 +974,7 @@ const MMPrefs=(()=>{
     const native=nativeValue(NATIVE_KEYS[key]);
     if(native!==undefined&&native!==null)return native==='true'||native===true||native==='1';
     const v=ls.get(key,null);
-    return v===null?fallback:v==='1';
+    return v===null?fallback:(v==='1'||v==='true'||v===true);
   }
   function setBool(key,value){ls.set(key,value?'1':'0');writeNative(NATIVE_KEYS[key],value?'1':'0')}
   function num(key,fallback){
@@ -1071,7 +1119,7 @@ function refreshNowPlaying(){
   const t=currentTrackObject();
   setNowPlayingText(t);
   if(t){
-    const art=t.albumArtUri||'';
+    const art=artFor(t);
     if(art)setPlayerArtwork(art);
     updateLikeButtons();
   }
@@ -1079,8 +1127,8 @@ function refreshNowPlaying(){
   // than when the next tick of the clock happens.
   try{if(window.AndroidBridge&&typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative())startProgressPoll()}catch(e){}
 }
-function openPlayerSheet(e){const sheet=document.getElementById('playerSheet');sheet.classList.add('open');document.body.classList.add('sheet-open');refreshNowPlaying();renderQueue();const list=document.getElementById('sheetQueue');if(list&&!_queueTracks.length)list.innerHTML='<div style="color:var(--m);font-size:13px;padding:12px">Nothing queued. Pick a song from your library.</div>';haptic(6);}
-function closePlayerSheet(){ document.getElementById('playerSheet').classList.remove('open');document.body.classList.remove('sheet-open')}
+function openPlayerSheet(e){const sheet=document.getElementById('playerSheet');sheet.classList.add('open');document.body.classList.add('sheet-open');refreshNowPlaying();renderQueue();tellPhoneWhereToShowTheVideo(sheet.classList.contains('video-mode'));const list=document.getElementById('sheetQueue');if(list&&!_queueTracks.length)list.innerHTML='<div style="color:var(--m);font-size:13px;padding:12px">Nothing queued. Pick a song from your library.</div>';haptic(6);}
+function closePlayerSheet(){ document.getElementById('playerSheet').classList.remove('open');document.body.classList.remove('sheet-open');tellPhoneWhereToShowTheVideo(false)}
 document.getElementById('playerSheet').addEventListener('click', e=>{ if(e.target===e.currentTarget) closePlayerSheet() })
 function toggleGuard(el){el.classList.toggle('on');const on=el.classList.contains('on');el.setAttribute('aria-checked',on?'true':'false');MMPrefs.setBool('mm.songGuard',on);updateTransitionPill()}
 function toast(msg){ const host=document.createElement('div'); host.className='toast-host'; const t=document.createElement('div'); t.className='toast'; t.textContent=msg; host.appendChild(t); document.body.appendChild(host); setTimeout(()=>{t.classList.add('out');setTimeout(()=>host.remove(),280)},1900)}
@@ -1165,7 +1213,7 @@ window.onNativeTrackChanged=function(info){
     try{const played=_queueTracks[Number(info.index)]||(window._libTracks||[]).find(t=>String(t.id)===String(info.id));recordPlayFor(played)}catch(e){}
     setNowPlayingText({title:info.title||'Nothing playing',artist:info.artist||''});
     const found=(window._libTracks||[]).find(t=>info.id!=null&&String(t.id)===String(info.id))||(window._libTracks||[]).find(t=>String(t.title||'')===String(info.title||'')&&String(t.artist||'')===String(info.artist||''));
-    setPlayerArtwork(info.albumArtUri||found?.albumArtUri||'');updateLikeButtons();
+    setPlayerArtwork(artFor(found)||info.albumArtUri||'');updateLikeButtons();
     if(typeof info.isPlaying==='boolean'){setPlayState(info.isPlaying);if(info.isPlaying)startProgressPoll();else stopProgressPoll()}
     syncMiniPlayerVisibility();
     const artistLine=document.getElementById('sheetMeta');
@@ -1218,8 +1266,6 @@ function setupTabStrip(){
   strip.addEventListener('scroll',update,{passive:true});
   update();
 }
-function toggleLibraryBrowse(force){const panel=document.getElementById('libraryBrowsePanel'),button=document.getElementById('libraryBrowseToggle');if(!panel)return;const collapsed=typeof force==='boolean'?!force:panel.style.display!=='none';panel.style.display=collapsed?'none':'';button?.setAttribute('aria-expanded',collapsed?'false':'true');if(button)button.textContent=(collapsed?'⌄':'⌃')+' Browse options';try{localStorage.setItem('mm.libraryBrowseCollapsed',collapsed?'1':'0')}catch(e){}
-  try{MMPrefs.setStr('mm.browseCollapsed',collapsed?'1':'0')}catch(e){}}
 /**
  * Folds the music folders away, or opens them again.
  *
@@ -1296,8 +1342,10 @@ function applyLibraryFilters(){
 function encAttr(v){return encodeURIComponent(String(v??'')).replace(/'/g,'%27')}
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getFolder(p){ if(!p) return 'Unknown'; const s=String(p).replace(/\\/g,'/').split('/').filter(Boolean); return s.length>1?s[s.length-2]:(s[0]||'Unknown'); }
+function getFolderName(dir){ if(!dir) return 'Unknown'; const s=String(dir).replace(/\\/g,'/').split('/').filter(Boolean); return s[s.length-1]||'Unknown'; }
 function groupBy(list,keyFn){ const m=new Map(); for(const t of list){ const k=String(keyFn(t)||'Unknown').trim()||'Unknown'; if(!m.has(k)) m.set(k,[]); m.get(k).push(t);} return m; }
-function sortLibrary(mode){window._sortMode=mode;const tracks=[...(window._libTracks||[])];tracks.sort((a,b)=>mode==='title'?String(a.title||'').localeCompare(String(b.title||''),undefined,{sensitivity:'base'}):mode==='artist'?String(a.artist||'').localeCompare(String(b.artist||''),undefined,{sensitivity:'base'}):(Number(b.dateAdded||0)-Number(a.dateAdded||0)));window._libTracks=tracks;filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
+const MM_LIBRARY_COLLATOR=new Intl.Collator(undefined,{sensitivity:'base',numeric:false});
+function sortLibrary(mode){window._sortMode=mode;const tracks=[...(window._libTracks||[])];tracks.sort((a,b)=>mode==='title'?MM_LIBRARY_COLLATOR.compare(String(a.title||''),String(b.title||'')):mode==='artist'?MM_LIBRARY_COLLATOR.compare(String(a.artist||''),String(b.artist||'')):(Number(b.dateAdded||0)-Number(a.dateAdded||0)));window._libTracks=tracks;filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
 /**
  * Whether a song is in a folder the user left on.
  *
@@ -1305,16 +1353,37 @@ function sortLibrary(mode){window._sortMode=mode;const tracks=[...(window._libTr
  * folder and everything inside it, so "/Music" keeps out
  * "/Music/Rock/song.mp3" but leaves "/MusicRock/song.mp3" alone.
  */
+/**
+ * The picture for a song.
+ *
+ * <p>The phone fetches the picture itself and hands it to the page.  The
+ * place the system's media store used to keep its pictures no longer gives
+ * them up on newer phones, so the old address is only a last resort.
+ */
+function artFor(track){
+  if(!track) return '';
+  const served=String(track.artUri||'');
+  if(served) return served;
+  return String(track.albumArtUri||'');
+}
+/**
+ * The first picture among a list of songs.
+ *
+ * <p>An album, an artist or a genre is shown with the picture of one of its
+ * songs.  The first song is not always the one with a picture, so every
+ * song is looked at until one is found.
+ */
+function firstArt(list){
+  for(const t of (list||[])){
+    const art=artFor(t);
+    if(art) return art;
+  }
+  return '';
+}
 function matchesFolderFilter(track){
-  if(!_folderOff||!_folderOff.length)return true;
   const path=normaliseFolderPath(track&&track.path);
   if(!path)return true;
-  for(const folder of _folderOff){
-    const rule=normaliseFolderPath(folder);
-    if(!rule)continue;
-    if(path===rule||path.startsWith(rule+'/'))return false;
-  }
-  return true;
+  return !folderIsOff(path);
 }
 /**
  * A path in one shape, so two paths can be compared.
@@ -1323,9 +1392,18 @@ function normaliseFolderPath(value){
   return String(value==null?'':value).replace(/\\/g,'/').replace(/\/+$/,'').trim();
 }
 function filterLibrary(filter, el, silent){
+  const previousFilter=document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all';
   if(el){ document.querySelectorAll('#libraryTabs .tab').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+  // Tapping the section you are already in takes you back to the top of it.
+  // It is what a person expects, and it is what the other players do.
+  if(!silent&&previousFilter===filter){
+    try{
+      const head=document.querySelector('#view-library .sec');
+      if(head)head.scrollIntoView({block:'start',behavior:'smooth'});
+    }catch(e){}
+  }
   // The filter the user last chose is kept.
-  try{MMPrefs.setStr('mm.lastFilter',filter||'all')}catch(e){}
+  if(!silent)try{MMPrefs.setStr('mm.lastFilter',filter||'all')}catch(e){}
   const q=(document.getElementById('librarySearch')?.value||'').toLowerCase().trim();
   let tracks=(window._libTracks||[]).filter(matchesFolderFilter);
   if(filter==='fav') tracks=tracks.filter(t=>isFavorite(t));
@@ -1334,9 +1412,10 @@ function filterLibrary(filter, el, silent){
     tracks=tracks.filter(t=>order.has(String(t.id))).sort((a,b)=>order.get(String(a.id))-order.get(String(b.id)));
   }
   if(q) tracks=tracks.filter(t=>[t.title,t.artist,t.album,t.genre,t.path].some(x=>String(x||'').toLowerCase().includes(q)));
-  const label=document.getElementById('libraryFilterLabel'); if(label) label.textContent=filter==='all'?'Tracks':({album:'Albums',artist:'Artists',genre:'Genres',folder:'Folders',fav:'Liked',most:'Most played'}[filter]||'Tracks');
+  // The sort belongs to the song list, so it is only shown there.
+  const sortBox=document.getElementById('librarySort'); if(sortBox) sortBox.style.display=filter==='all'||filter==='fav'||filter==='most'?'':'none';
   const empty=document.getElementById('libraryEmptyFiltered'); const grid=document.getElementById('libraryGrid');
-  if(!tracks.length){empty.textContent=filter==='fav'?'No liked songs yet. Tap the heart on any song to add it here.':q?'No matches. Try another search.':'Nothing to show here yet.';empty.style.display='block';grid.innerHTML='';return;} empty.style.display='none'; window._visibleLibraryTracks=tracks;window._visibleLibraryLimit=100;
+  if(!tracks.length){empty.textContent=filter==='fav'?'No liked songs yet. Tap the heart on any song to add it here.':q?'No matches. Try another search.':'Nothing to show here yet.';empty.style.display='block';grid.innerHTML='';grid.dataset.songListKey='';grid.dataset.groupKey='';grid.dataset.likedKey='';return;} empty.style.display='none'; window._visibleLibraryTracks=tracks;if(!silent||previousFilter!==filter)window._visibleLibraryLimit=100;else window._visibleLibraryLimit=Math.max(100,Number(window._visibleLibraryLimit)||100);
   if(filter==='all'||filter==='fav'||filter==='most') renderLibraryFiltered(tracks); else renderGrouped(tracks,filter);
 }
 function renderGrouped(tracks, mode){
@@ -1347,28 +1426,265 @@ function renderGrouped(tracks, mode){
   else if(mode==='genre') groups=groupBy(tracks,t=>t.genre||'Unknown');
   else if(mode==='folder') groups=groupBy(tracks,t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')||'Unknown');
   else groups=groupBy(tracks,t=>t.favorite?'Favorites':'');
-  const entries=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
+  const entries=[...groups.entries()].sort((a,b)=>MM_LIBRARY_COLLATOR.compare(mode==='folder'?getFolderName(a[0]):a[0],mode==='folder'?getFolderName(b[0]):b[0]));
+  const limit=Math.max(100,Number(window._visibleLibraryLimit)||100),shown=entries.slice(0,limit);
+  // The groups are the same as the last time round, so there is nothing to
+  // draw again.  Drawing them again asked the phone for every picture again.
+  const groupKey=mode+'|'+limit+'|'+entries.map(e=>e[0]+':'+e[1].length).join('~');
+  if(grid.dataset.groupKey===groupKey)return;
+  grid.dataset.groupKey=groupKey;
+  // The view really changes, so the key of the song list is let go of.
+  grid.dataset.songListKey='';grid.dataset.likedKey='';
+  const more=entries.length>shown.length?`<button class="btn btn-g mm-show-more" style="grid-column:1/-1;width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLibrary()">Show more · ${entries.length-shown.length} remaining</button>`:'';
   if(mode==='album'){
+    // The albums are a wall of covers, the way the reference shows them.
     grid.className='grid';
-    grid.innerHTML=entries.map(([name,list])=>{const t=list[0],art=t.albumArtUri||'';return `<div class="album-card" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(name)}')"><div class="album-art">${art?`<img loading="lazy" src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='\u266b'">`:''}</div><div class="title">${escHtml(name)}</div><div class="meta">${escHtml(t.artist||'Unknown')} · ${list.length} ${list.length===1?'track':'tracks'}</div></div>`}).join('');
+    grid.innerHTML=shown.map(([name,list])=>{const t=list[0],art=firstArt(list);return `<div class="album-card" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(name)}')"><div class="album-art">${art?`<img loading="lazy" src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='♫'">`:'<span class="album-fallback">♫</span>'}</div><div class="title">${escHtml(name)}</div><div class="meta">${escHtml(t.artist||'Unknown')} · ${list.length} ${list.length===1?'track':'tracks'}</div></div>`}).join('')+more;
     return;
   }
+  // The artists, the genres and the folders are a list, with a picture that
+  // says what the row is.  An artist has a round picture, a folder has a
+  // folder, the way the reference shows them.
   grid.className='group-list';
-  grid.innerHTML=entries.map(([key,list])=>{const name=mode==='folder'?getFolder(key):key;const first=list[0]||{};const art=first.albumArtUri||'';const sub=mode==='folder'?key:(mode==='artist'?`${new Set(list.map(t=>t.album||'Unknown')).size} ${new Set(list.map(t=>t.album||'Unknown')).size===1?'album':'albums'} · ${list.length} ${list.length===1?'track':'tracks'}`:`${list.length} ${list.length===1?'track':'tracks'}`);return `<div class="row" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(key)}')"><div class="row-art">${art?`<img loading="lazy" src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='\u266b'">`:'♫'}</div><div style="flex:1;min-width:0"><div class="title">${escHtml(name)}</div><div class="${mode==='folder'?'folder-path':'meta'}">${escHtml(sub)}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">›</span></div>`}).join('');
+  grid.innerHTML=shown.map(([key,list])=>{const name=mode==='folder'?getFolderName(key):key;const first=list[0]||{};const art=mode==='folder'?'':firstArt(list);const albumSet=mode==='artist'?new Set(list.map(t=>t.album||'Unknown')):null;const sub=mode==='folder'?key:(mode==='artist'?`${albumSet.size} ${albumSet.size===1?'album':'albums'} · ${list.length} ${list.length===1?'track':'tracks'}`:`${list.length} ${list.length===1?'track':'tracks'}`);const artClass=mode==='folder'?' folder':(mode==='artist'?' round':'');const artBody=mode==='folder'?'📁':(art?`<img src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='♫'">`:'♫');return `<div class="row" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(key)}')"><div class="row-art${artClass}">${artBody}</div><div style="flex:1;min-width:0"><div class="title">${escHtml(name)}</div><div class="${mode==='folder'?'folder-path':'meta'}">${escHtml(sub)}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">›</span></div>`}).join('')+more;
 }
 function tracksForGroup(mode,name){const store=(window._libTracks||window._visibleLibraryTracks||[]).filter(matchesFolderFilter);if(mode==='album')return store.filter(t=>(t.album||'Unknown')===name);if(mode==='artist')return store.filter(t=>(t.artist||'Unknown')===name);if(mode==='genre')return store.filter(t=>(t.genre||'Unknown')===name);if(mode==='folder')return store.filter(t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')===name);return store;}
-function openGroupDetail(mode,encoded){const name=decodeURIComponent(encoded),list=tracksForGroup(mode,name);if(!list.length)return;window._visibleLibraryTracks=list;const section=document.getElementById('groupDetail'),grid=document.getElementById('libraryGrid');grid.style.display='none';document.getElementById('libraryTabs').style.display='none';document.querySelector('.lib-bar').style.display='none';document.getElementById('libraryEmptyFiltered').style.display='none';section.style.display='block';const t=list[0],art=t.albumArtUri||'';section.innerHTML=`<button class=\"btn btn-g\" onclick=\"closeGroupDetail()\">‹ Back to library</button><div class=\"detail-head\" style=\"margin-top:16px\">${art?`<img class=\"detail-art\" src=\"${escHtml(art)}\" alt=\"\">`:`<div class=\"detail-art\" style=\"display:grid;place-items:center;font-size:24px\">♫</div>`}<div><h3>${escHtml(mode==='folder'?getFolder(name):name)}</h3><div class=\"meta\">${list.length} ${list.length===1?'track':'tracks'}${mode==='folder'?` · ${escHtml(name)}`:''}</div></div></div><div class=\"actions\"><button class=\"btn btn-p\" onclick=\"playGroupNow()\">▶ Play</button><button class=\"btn btn-g\" onclick=\"shuffleGroupNow()\">Shuffle</button></div><div id=\"detailTracks\" class=\"track-list\"></div>`;document.getElementById('detailTracks').innerHTML=list.map((tr,i)=>`<div class=\"track-row\">${tr.albumArtUri?`<img class=\"art\" src=\"${escHtml(tr.albumArtUri)}\" alt=\"\" onerror=\"this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'♫'}))\">`:`<div class=\"art-placeholder\">♫</div>`}<div class=\"track-copy\" onclick=\"playDetailTrack(${i})\"><div class=\"track-title\">${escHtml(tr.title||'Untitled')}</div><div class=\"track-artist\">${escHtml(tr.artist||'Unknown')}</div></div><button class=\"more\" aria-label=\"More actions\" onclick=\"openTrackMenu(${i})\">⋮</button></div>`).join('');window._detailMode=mode;window._detailName=name;}
-function closeGroupDetail(){document.getElementById('groupDetail').style.display='none';document.getElementById('libraryGrid').style.display='';document.getElementById('libraryTabs').style.display='';document.querySelector('.lib-bar').style.display='';filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
+function openGroupDetail(mode,encoded){const name=decodeURIComponent(encoded),list=tracksForGroup(mode,name);if(!list.length)return;window._visibleLibraryTracks=list;const section=document.getElementById('groupDetail'),grid=document.getElementById('libraryGrid');grid.style.display='none';document.getElementById('libraryTabsWrap').style.display='none';document.querySelector('.lib-bar').style.display='none';document.getElementById('libraryEmptyFiltered').style.display='none';section.style.display='block';const t=list[0],art=firstArt(list);section.innerHTML=`<button class=\"btn btn-g\" onclick=\"closeGroupDetail()\">‹ Back to library</button><div class=\"detail-head\" style=\"margin-top:16px\">${art?`<img class=\"detail-art\" src=\"${escHtml(art)}\" alt=\"\">`:`<div class=\"detail-art\" style=\"display:grid;place-items:center;font-size:24px\">♫</div>`}<div><h3>${escHtml(mode==='folder'?getFolderName(name):name)}</h3><div class=\"meta\">${list.length} ${list.length===1?'track':'tracks'}${mode==='folder'?` · ${escHtml(name)}`:''}</div></div></div><div class=\"actions\"><button class=\"btn btn-p\" onclick=\"playGroupNow()\">▶ Play</button><button class=\"btn btn-g\" onclick=\"shuffleGroupNow()\">Shuffle</button></div><div id=\"detailTracks\" class=\"track-list\"></div>`;document.getElementById('detailTracks').innerHTML=list.map((tr,i)=>`<div class=\"track-row\">${artFor(tr)?`<img class=\"art\" src=\"${escHtml(artFor(tr))}\" alt=\"\" onerror=\"this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'♫'}))\">`:`<div class=\"art-placeholder\">♫</div>`}<div class=\"track-copy\" onclick=\"playDetailTrack(${i})\"><div class=\"track-title\">${escHtml(tr.title||'Untitled')}</div><div class=\"track-artist\">${escHtml(tr.artist||'Unknown')}</div></div><button class=\"more\" aria-label=\"More actions\" onclick=\"openTrackMenu(${i})\">⋮</button></div>`).join('');window._detailMode=mode;window._detailName=name;}
+function closeGroupDetail(){document.getElementById('groupDetail').style.display='none';document.getElementById('libraryGrid').style.display='';document.getElementById('libraryTabsWrap').style.display='';document.querySelector('.lib-bar').style.display='';filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
 function playGroupNow(){const list=tracksForGroup(window._detailMode,window._detailName);buildQueueFrom(list,false,true);playAtIndex(0);}
 function shuffleGroupNow(){const list=tracksForGroup(window._detailMode,window._detailName);if(!list.length)return;setQueueModeSilent('SHUFFLE');buildQueueFrom(list,false,true);playAtIndex(0);}
 function playDetailTrack(i){const list=tracksForGroup(window._detailMode,window._detailName),selected=list[i];if(!selected)return;buildQueueFrom(list,false,true);const idx=_queueTracks.findIndex(t=>String(t.id)===String(selected.id));playAtIndex(Math.max(0,idx));}
-function renderLibraryFiltered(tracks){
-  const grid=document.getElementById('libraryGrid'); grid.className='track-list';window._visibleLibraryTracks=tracks;window._visibleLibraryLimit=window._visibleLibraryLimit||100;
-  const shown=tracks.slice(0,window._visibleLibraryLimit);
-  try{renderLibraryRails()}catch(e){}
-  grid.innerHTML=shown.map((tr,i)=>{const title=escHtml(tr.title||'Untitled'),artist=escHtml(tr.artist||'Unknown'),art=tr.albumArtUri||'';const album=tr.album?escHtml(tr.album):'';const dur=fmtDur(tr.duration||((tr.durationSec||0)*1000));const video=tr.isVideo?'<span class="q-badge">Video</span>':'';return `<div class="track-row">${art?`<img class="art" loading="lazy" src="${escHtml(art)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'♫'}))" alt="">`:`<div class="art-placeholder">♫</div>`}<div class="track-copy q-copy" onclick="playTrackFromLibrary(${i})"><div class="track-title q-title">${title}</div><div class="track-artist q-artist">${artist}${album?' · '+album:''}</div></div>${video}${dur!=='—'?`<span class="q-dur">${dur}</span>`:''}<button class="more" aria-label="More actions for ${title}" onclick="openTrackMenu(${i})">⋮</button></div>`}).join('')+(tracks.length>shown.length?`<button class="btn btn-g" style="width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLibrary()">Show more · ${tracks.length-shown.length} remaining</button>`:'');
+/**
+ * The measurements that have been made, kept in memory.
+ *
+ * <p>They used to be read out of the browser's storage and parsed again
+ * every single time the library was drawn.  On a large library that was a
+ * megabyte of text parsed over and over, and it was one of the reasons the
+ * app felt slow even when nothing at all was being measured.
+ */
+let _analysisById=null,_analysisByFingerprint=null,_analysisLegacyById=null,_analysisRead=false;
+let _analysisNativeRead=false,_analysisPending=null,_analysisFlushTimer=null;
+/**
+ * The mark of a song.
+ *
+ * <p>The mark is the number the media database gives the song, the size of
+ * the file and the time the file was last changed.  The mark is the same
+ * for as long as the file is the same, so a song is measured once and kept
+ * that way.  When the file is replaced the mark changes, and the song is
+ * measured again.
+ */
+function trackFingerprint(track){
+  if(!track)return '';
+  const id=track.id!=null?String(track.id):'';
+  const size=(track.size!=null&&track.size!=='')?String(track.size):'';
+  const modified=(track.modified!=null&&track.modified!=='')?String(track.modified):'';
+  if(size&&modified)return id+'|'+size+'|'+modified;
+  return id+'|'+(track.contentUri||'')+'|'+(track.duration||'')+'|'+(track.dateAdded||'');
 }
-function showMoreLibrary(){window._visibleLibraryLimit=(window._visibleLibraryLimit||100)+100;renderLibraryFiltered(window._visibleLibraryTracks||[])}
+function analysisStore(){
+  if(!_analysisRead){
+    _analysisRead=true;_analysisById=new Map();_analysisByFingerprint=new Map();_analysisLegacyById=new Map();
+    try{
+      const raw=localStorage.getItem('mm.analysisCache');
+      const parsed=raw?JSON.parse(raw):null;
+      if(parsed&&typeof parsed==='object'){
+        for(const key of Object.keys(parsed)){
+          const value=parsed[key];
+          if(!value||typeof value!=='object')continue;
+          const k=String(key);
+          // A key with a bar in it is the mark of a file.  Anything else is
+          // from an older build, where the key was the number of the song.
+          if(k.indexOf('|')>=0)_analysisByFingerprint.set(k,value);
+          else _analysisLegacyById.set(k,value);
+          if(value.id!=null)_analysisById.set(String(value.id),value);
+        }
+      }
+    }catch(e){}
+  }
+  return _analysisById;
+}
+/**
+ * The measurements the phone has kept, read once.
+ *
+ * <p>The phone keeps its own copy of every measurement, so that a song is
+ * never measured twice, not even after the page's own store has been
+ * cleared.  It is read here in one go, rather than one song at a time.
+ */
+function nativeAnalysisStore(){
+  if(_analysisNativeRead)return;
+  _analysisNativeRead=true;
+  try{
+    if(!window.AndroidBridge||typeof AndroidBridge.getAnalysisCacheAll!=='function')return;
+    const raw=AndroidBridge.getAnalysisCacheAll();
+    const parsed=raw?JSON.parse(raw):null;
+    if(!parsed||typeof parsed!=='object')return;
+    for(const key of Object.keys(parsed)){
+      const value=parsed[key];
+      if(!value||typeof value!=='object')continue;
+      const k=String(key);
+      if(k.indexOf('|')<0)continue;
+      // What the page already knows is the better of the two, because it
+      // holds the whole measurement and not only the fields that are kept.
+      if(!_analysisByFingerprint.has(k))_analysisByFingerprint.set(k,value);
+    }
+  }catch(e){}
+}
+function analysisFor(track){
+  if(!track||track.id==null)return null;
+  analysisStore();
+  nativeAnalysisStore();
+  const fp=trackFingerprint(track);
+  // A song that knows its size and the time it was last changed is looked
+  // for by its mark alone.  The number of a song is not enough: a song
+  // whose file has been replaced keeps its number and changes its file,
+  // and it has to be measured again.
+  const marked=!!(track.size!=null&&track.size!==''&&track.modified!=null&&track.modified!=='');
+  if(marked){
+    if(fp&&_analysisByFingerprint){const byMark=_analysisByFingerprint.get(fp);if(byMark)return byMark;}
+    return null;
+  }
+  // A song that does not know its size is looked for by its number, which
+  // is what the older builds used.
+  const legacy=_analysisLegacyById?_analysisLegacyById.get(String(track.id)):null;
+  if(legacy)return legacy;
+  const hit=_analysisById.get(String(track.id));
+  return hit&&typeof hit==='object'?hit:null;
+}
+/**
+ * Keeps a measurement, against the mark of the file it belongs to.
+ *
+ * <p>The phone is told as well, so that the measurement is still there when
+ * the app's own store has been cleared.
+ */
+function saveAnalysisResult(track,patch){
+  if(!track||track.id==null)return null;
+  const fp=trackFingerprint(track)||String(track.id);
+  try{
+    const existing=analysisFor(track)||{};
+    const value=Object.assign({},existing,patch,{id:String(track.id)});
+    analysisStore();
+    _analysisById.set(String(track.id),value);
+    _analysisByFingerprint.set(fp,value);
+    // The writing is put off.  Writing the whole store for every song is
+    // what made the app feel slow while it was working, and the writing is
+    // done in one go a moment later instead.
+    if(!_analysisPending)_analysisPending=new Map();
+    _analysisPending.set(fp,value);
+    scheduleAnalysisFlush();
+    return value;
+  }catch(e){return null}
+}
+/**
+ * The fields of a measurement that are kept.
+ */
+const MM_ANALYSIS_FIELDS=['bpm','key','energy','overallConf','analysisConfidence','beatGrid','sections',
+                           'vocalRisk','introVocalRisk','outroVocalRisk','vocalRiskUnassessed','analysisSource',
+                           'analysisComplete','status','analyzed'];
+/**
+ * Writes the measurements that are waiting, a moment after they were made.
+ */
+function scheduleAnalysisFlush(){
+  try{
+    if(_analysisFlushTimer)return;
+    _analysisFlushTimer=setTimeout(()=>{_analysisFlushTimer=null;flushAnalysisStore();},1500);
+  }catch(e){}
+}
+/**
+ * Writes the measurements that are waiting.
+ *
+ * <p>The page's own store is written once, and the phone is told once for
+ * every song that is waiting.  When the page goes away, whatever is left
+ * is written as well, so that nothing is lost when the app is closed in
+ * the middle of a run.
+ */
+function flushAnalysisStore(){
+  try{
+    if(_analysisFlushTimer){clearTimeout(_analysisFlushTimer);_analysisFlushTimer=null;}
+    if(!_analysisPending)return;
+    const pending=_analysisPending;
+    _analysisPending=new Map();
+    if(!pending.size)return;
+    let all={};
+    try{
+      const raw=localStorage.getItem('mm.analysisCache');
+      const parsed=raw?JSON.parse(raw):null;
+      if(parsed&&typeof parsed==='object')all=parsed;
+    }catch(e){}
+    for(const [fp,value] of pending){
+      all[fp]=value;
+      try{
+        if(window.AndroidBridge&&typeof AndroidBridge.putAnalysisCache==='function'){
+          const keep={};
+          for(const k of MM_ANALYSIS_FIELDS){if(value[k]!==undefined)keep[k]=value[k];}
+          AndroidBridge.putAnalysisCache(fp,JSON.stringify(keep));
+        }
+      }catch(e){}
+    }
+    try{localStorage.setItem('mm.analysisCache',JSON.stringify(all));}catch(e){}
+  }catch(e){}
+}
+try{
+  if(typeof document!=='undefined'&&document.addEventListener){
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAnalysisStore();});
+  }
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('pagehide',()=>{flushAnalysisStore();});
+  }
+}catch(e){}
+/**
+ * Draws a list of songs.
+ *
+ * <p>The rows that are already on the screen are kept, and only the songs
+ * that are new are added.  Drawing the list again from nothing asked the
+ * phone for the picture of every song again, and that is what made a tap on
+ * a tab feel like a wait.
+ *
+ * @param {HTMLElement} grid the element the rows go into
+ * @param {Array} shown the songs that are to be shown
+ * @param {Function} rowHtml builds the HTML of one row
+ * @param {string} moreLabel the text of the "show more" button, or ''
+ * @param {string} moreOnClick what the "show more" button does
+ */
+function drawSongList(grid,shown,rowHtml,moreLabel,moreOnClick){
+  const ids=shown.map(t=>String(t.id));
+  const key=ids.join(',');
+  const prevKey=grid.dataset.songListKey||'';
+  if(prevKey===key)return;
+  const prevIds=prevKey?prevKey.split(','):[];
+  let prefix=prevIds.length<=ids.length;
+  for(let i=0;i<prevIds.length;i++){if(prevIds[i]!==ids[i]){prefix=false;break}}
+  const moreEl=grid.querySelector('.mm-show-more');
+  if(prefix&&prevIds.length>0&&prevIds.length<ids.length&&grid.childElementCount>0){
+    // Only the songs that are new are added.  The rows that are already
+    // there keep the picture the phone has already sent.
+    const tmp=document.createElement('div');
+    tmp.innerHTML=shown.slice(prevIds.length).map((t,i)=>rowHtml(t,prevIds.length+i)).join('');
+    while(tmp.firstChild)grid.insertBefore(tmp.firstChild,moreEl);
+  }else if(!(prefix&&prevIds.length===ids.length)){
+    grid.innerHTML=shown.map((t,i)=>rowHtml(t,i)).join('');
+  }
+  // The button that shows the rest is always the last thing in the list.
+  const wantMore=moreLabel?'<button class="btn btn-g mm-show-more" style="width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="'+moreOnClick+'">'+escHtml(moreLabel)+'</button>':'';
+  const cur=grid.querySelector('.mm-show-more');
+  if(wantMore){if(cur)cur.outerHTML=wantMore;else grid.insertAdjacentHTML('beforeend',wantMore);}
+  else if(cur)cur.remove();
+  grid.dataset.songListKey=key;
+}
+function libraryRowHtml(tr,i){
+  const title=escHtml(tr.title||'Untitled'),artist=escHtml(tr.artist||'Unknown'),art=artFor(tr);const album=tr.album?escHtml(tr.album):'';const dur=fmtDur(tr.duration||((tr.durationSec||0)*1000));const video=tr.isVideo?'<span class="q-badge">Video</span>':'';
+  return '<div class="track-row">'+(art?'<img class="art" loading="lazy" src="'+escHtml(art)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'art-placeholder\',textContent:\'\u266b\'}))" alt="">':'<div class="art-placeholder">\u266b</div>')+'<div class="track-copy q-copy" onclick="playTrackFromLibrary('+i+')"><div class="track-title q-title">'+title+'</div><div class="track-artist q-artist">'+artist+(album?' \u00b7 '+album:'')+'</div></div>'+video+(dur!=='\u2014'?'<span class="q-dur">'+dur+'</span>':'')+'<button class="more" aria-label="More actions for '+title+'" onclick="openTrackMenu('+i+')">\u22ee</button></div>';
+}
+function renderLibraryFiltered(tracks){
+  const grid=document.getElementById('libraryGrid'); grid.className='track-list';
+  // The view really changes, so the keys of the other views are let go of.
+  // A view that keeps its key would not be drawn again, and the list on the
+  // screen would still be the one of the view before it.
+  grid.dataset.groupKey='';grid.dataset.likedKey='';
+  window._visibleLibraryTracks=tracks;window._visibleLibraryLimit=window._visibleLibraryLimit||100;
+  const shown=tracks.slice(0,window._visibleLibraryLimit);
+  drawSongList(grid,shown,libraryRowHtml,tracks.length>shown.length?'Show more \u00b7 '+(tracks.length-shown.length)+' remaining':'','showMoreLibrary()');
+}
+function showMoreLibrary(){window._visibleLibraryLimit=(window._visibleLibraryLimit||100)+100;applyLibraryFilters()}
 function playTrackFromLibrary(i){const filtered=window._visibleLibraryTracks||window._libTracks||[],selected=filtered[i];if(selected){buildQueueFrom(filtered,false,true);const idx=_queueTracks.findIndex(t=>String(t.id)===String(selected.id));playAtIndex(Math.max(0,idx));}}
 let _trackMenuIndex=-1;
 function isFavorite(t){try{return MMPrefs.favoriteIds().has(String(t.id))}catch(e){return false}}
@@ -1451,159 +1767,91 @@ function renderLikedView(){
   // thousand rows at once.  The rest are a tap away.
   const limit=window._likedLimit||100;
   const shown=tracks.slice(0,limit);
-  grid.innerHTML=shown.map((t,i)=>`<div class="track-row"><button class="liked-track-main" onclick="collectionPlay(window._likedTracks,${i},false)"><span class="liked-art">${t.albumArtUri?`<img loading="lazy" src="${escHtml(t.albumArtUri)}" alt="">`:'♫'}</span><span><strong>${escHtml(t.title||'Untitled')}</strong><small>${escHtml(t.artist||'Unknown artist')}</small></span></button><button class="more" aria-label="More actions for ${escHtml(t.title||'song')}" onclick="window._visibleLibraryTracks=window._likedTracks;openTrackMenu(${i})">⋮</button></div>`).join('')+(tracks.length>shown.length?`<button class="btn btn-g" style="width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLiked()">Show more · ${tracks.length-shown.length} remaining</button>`:'');
+  if(grid.dataset.likedKey===shown.map(t=>String(t.id)).join(','))return;
+  grid.dataset.likedKey=shown.map(t=>String(t.id)).join(',');
+  grid.innerHTML=shown.map((t,i)=>`<div class="track-row"><button class="liked-track-main" onclick="collectionPlay(window._likedTracks,${i},false)"><span class="liked-art">${artFor(t)?`<img loading="lazy" src="${escHtml(artFor(t))}" alt="">`:'♫'}</span><span><strong>${escHtml(t.title||'Untitled')}</strong><small>${escHtml(t.artist||'Unknown artist')}</small></span></button><button class="more" aria-label="More actions for ${escHtml(t.title||'song')}" onclick="window._visibleLibraryTracks=window._likedTracks;openTrackMenu(${i})">⋮</button></div>`).join('')+(tracks.length>shown.length?`<button class="btn btn-g" style="width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLiked()">Show more · ${tracks.length-shown.length} remaining</button>`:'');
 }
 function showMoreLiked(){window._likedLimit=(window._likedLimit||100)+100;renderLikedView()}
 function syncMiniPlayerVisibility(){const mini=document.getElementById('miniPlayer');if(!mini)return;mini.hidden=false;mini.style.display='flex';mini.classList.toggle('is-playing',!!pl);const title=document.getElementById('miniTitle')?.textContent||'Nothing playing';mini.setAttribute('aria-label',(pl?'Playing':'Paused')+': '+title+'. Tap to expand; swipe left or right to skip tracks.')}
-function openTrackMenu(i){_trackMenuIndex=i;const t=(window._visibleLibraryTracks||window._libTracks||[])[i];if(!t)return;document.getElementById('trackActionTitle').textContent=t.title||'Track';const fav=isFavorite(t);const actions=[['Play next',()=>{const q=[..._queueTracks];q.splice(Math.min(_currentIndex+1,q.length),0,t);_queueTracks=q;const o=[..._queueOrder];o.splice(Math.min(_currentIndex+1,o.length),0,t);_queueOrder=o;renderQueue();syncQueueNative();closeTrackMenu()}],['Add to queue',()=>{_queueTracks.push(t);_queueOrder.push(t);renderQueue();syncQueueNative();closeTrackMenu()}],[fav?'Remove from Liked':'Add to Liked',()=>{toggleFavorite(t);closeTrackMenu()}],['Add to playlist',()=>showPlaylistPicker(t)]];if(t.album)actions.push(['Go to album',()=>{closeTrackMenu();openGroupDetail('album',encAttr(t.album))}]);if(t.artist)actions.push(['Go to artist',()=>{closeTrackMenu();openGroupDetail('artist',encAttr(t.artist))}]);actions.push(['Set tempo',()=>{closeTrackMenu();openTagEditor(t,'bpm')}]);actions.push(['Set key',()=>{closeTrackMenu();openTagEditor(t,'key')}]);actions.push(['Track details',()=>{showTrackDetails(t)}]);document.getElementById('trackActionButtons').innerHTML=actions.map((a,n)=>`<button class="btn btn-g" onclick="runTrackAction(${n})">${escHtml(a[0])}</button>`).join('');window._trackActions=actions.map(a=>a[1]);document.getElementById('trackActionModal').classList.add('open')}
-function showTrackDetails(t){const conf=Math.round((Number(t.overallConf)||0)*100),analysis=t.analysisComplete?`MixMind local analysis: ${t.bpm?Math.round(t.bpm)+' BPM':'tempo unmeasured'}${t.key?' · '+escHtml(t.key):''} · confidence ${conf}%${t.vocalRiskUnassessed?' · vocal risk unassessed':''}`:'MixMind analysis pending · transition risk is unassessed';document.getElementById('trackActionTitle').textContent=t.title||'Track details';document.getElementById('trackActionButtons').innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--m);padding:4px 0 12px">${escHtml(t.artist||'Unknown artist')}<br>${escHtml(t.album||'Unknown album')}<br>${fmtDur(t.duration||0)}${t.genre?`<br>${escHtml(t.genre)}`:''}<br><span style="font-size:12px">${analysis}</span></div>`;window._trackActions=[];document.getElementById('trackActionModal').classList.add('open')}
+function openTrackMenu(i){_trackMenuIndex=i;const t=(window._visibleLibraryTracks||window._libTracks||[])[i];if(!t)return;document.getElementById('trackActionTitle').textContent=t.title||'Track';const fav=isFavorite(t);const actions=[['Play next',()=>{const q=[..._queueTracks];q.splice(Math.min(_currentIndex+1,q.length),0,t);_queueTracks=q;const o=[..._queueOrder];o.splice(Math.min(_currentIndex+1,o.length),0,t);_queueOrder=o;renderQueue();syncQueueNative();closeTrackMenu()}],['Add to queue',()=>{_queueTracks.push(t);_queueOrder.push(t);renderQueue();syncQueueNative();closeTrackMenu()}],[fav?'Remove from Liked':'Add to Liked',()=>{toggleFavorite(t);closeTrackMenu()}],['Add to playlist',()=>showPlaylistPicker(t)]];if(t.album)actions.push(['Go to album',()=>{closeTrackMenu();openGroupDetail('album',encAttr(t.album))}]);if(t.artist)actions.push(['Go to artist',()=>{closeTrackMenu();openGroupDetail('artist',encAttr(t.artist))}]);if(t.isVideo)actions.push(['Turn the sound into a song',()=>{closeTrackMenu();convertVideoToAudio(t)}]);
+  actions.push(['Set tempo',()=>{closeTrackMenu();openTagEditor(t,'bpm')}]);actions.push(['Set key',()=>{closeTrackMenu();openTagEditor(t,'key')}]);actions.push(['Track details',()=>{showTrackDetails(t)}]);document.getElementById('trackActionButtons').innerHTML=actions.map((a,n)=>`<button class="btn btn-g" onclick="runTrackAction(${n})">${escHtml(a[0])}</button>`).join('');window._trackActions=actions.map(a=>a[1]);document.getElementById('trackActionModal').classList.add('open')}
+function showTrackDetails(t){const conf=Math.round((Number(t.overallConf)||0)*100),analysis=t.analysisComplete?`MixMind local analysis: ${t.bpm?Math.round(t.bpm)+' BPM':'tempo unmeasured'}${t.key?' · '+escHtml(t.key):''} · confidence ${conf}%${t.vocalRiskUnassessed?' · vocal risk unassessed':''}`:'MixMind analysis pending · transition risk is unassessed';document.getElementById('trackActionTitle').textContent=t.title||'Track details';document.getElementById('trackActionButtons').innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--m);padding:4px 0 12px">${escHtml(t.artist||'Unknown artist')}<br>${escHtml(t.album||'Unknown album')}<br>${fmtDur(t.duration||0)}${t.genre?`<br>${escHtml(t.genre)}`:''}${t.path?`<br><span style="font-size:12px">In ${escHtml(getFolder(t.path))}</span>`:''}<br><span style="font-size:12px">${analysis}</span></div>`;window._trackActions=[];document.getElementById('trackActionModal').classList.add('open')}
 function runTrackAction(n){window._trackActions?.[n]?.()}function closeTrackMenu(){document.getElementById('trackActionModal').classList.remove('open')}
-
 /**
- * Shows that a row of cards goes on past the edge.
+ * Takes the sound out of a video and keeps it as a song.
  *
- * <p>The edge fades out, a button scrolls the row, and the button only
- * appears when there is really more to see.
+ * <p>This is what "MixMind Live" does: a video is accepted, its sound is
+ * taken out, and that sound is then used like any other song.
  */
-function setupRail(wrapId){
-  const wrap=document.getElementById(wrapId);
-  if(!wrap)return;
-  const track=wrap.querySelector('.track');
-  if(!track)return;
-  const update=()=>{
-    const right=track.scrollWidth-track.clientWidth-track.scrollLeft>4;
-    const left=track.scrollLeft>4;
-    wrap.classList.toggle('more-right',right);
-    wrap.classList.toggle('more-left',left);
-  };
-  track.addEventListener('scroll',update,{passive:true});
-  const step=()=>Math.max(140,Math.round(track.clientWidth*0.8));
-  const prev=wrap.querySelector('.rail-btn.prev');
-  const next=wrap.querySelector('.rail-btn.next');
-  if(prev)prev.addEventListener('click',()=>{track.scrollBy({left:-step(),behavior:'smooth'});setTimeout(update,320)});
-  if(next)next.addEventListener('click',()=>{track.scrollBy({left:step(),behavior:'smooth'});setTimeout(update,320)});
-  update();
-  if(track.scrollWidth>track.clientWidth+4&&!wrap.dataset.hinted){
-    wrap.dataset.hinted='1';
-    wrap.classList.add('hint');
-    setTimeout(()=>wrap.classList.remove('hint'),2600);
+async function convertVideoToAudio(track){
+  if(!track||!track.isVideo)return;
+  if(typeof AndroidBridge==='undefined'||typeof AndroidBridge.convertVideoToAudio!=='function'){
+    toast('Turning a video into a song is done by the Android app.');
+    return;
   }
+  const title=track.title||'Video';
+  toast('Taking the sound out of "'+title+'". This takes a moment.');
+  try{
+    const raw=AndroidBridge.convertVideoToAudio(track.contentUri||'',title);
+    const res=JSON.parse(raw);
+    if(!res||!res.ok){toast('The sound of that video could not be taken out'+(res&&res.error?': '+res.error:''));return;}
+    toast('"'+(res.title||title)+'" is now a song in your library.');
+    try{AndroidBridge.rescanLibrary()}catch(e){}
+    try{if(typeof window.startLibraryScan==='function')window.startLibraryScan()}catch(e){}
+    try{if(typeof scheduleLibraryRefresh==='function')scheduleLibraryRefresh()}catch(e){}
+  }catch(e){toast('The sound of that video could not be taken out.')}
+}
+
+/**
+ * Works out the pairs of songs that blend well together.
+ *
+ * <p>This is what the engine is for, so it is shown next to the mixes a
+ * person has saved.  The work happens after the screen has been painted, so
+ * it never holds the library up.
+ */
+let _joinPairsTimer=null;
+let _joinPairsKey='';
+function scheduleJoinPairs(){
+  if(_joinPairsTimer){clearTimeout(_joinPairsTimer);_joinPairsTimer=null;}
+  _joinPairsTimer=setTimeout(()=>{
+    _joinPairsTimer=null;
+    const all=(window._libTracks||[]).filter(matchesFolderFilter);
+    const key=[all.length,all[0]&&all[0].id,all[all.length-1]&&all[all.length-1].id].join(':');
+    if(key===_joinPairsKey)return;
+    _joinPairsKey=key;
+    renderJoinPairs(all);
+  },420);
 }
 /**
- * Builds a row of cards that scrolls sideways.
+ * Draws the pairs that blend well.
  *
- * @param id the id of the row
- * @param title the heading above the row
- * @param meta a short note under the heading
- * @param cards the cards, already as html
+ * @param all the songs the pairs are chosen from
  */
-function railHtml(id,title,meta,cards){
-  if(!cards)return '';
-  return `<section class="rail-sec" style="margin:0 0 14px">
-    <div class="head" style="margin:0 0 4px"><h2 style="font-size:14px">${escHtml(title)}</h2><span class="sub">${escHtml(meta||'')}</span></div>
-    <div class="rail-wrap" id="${id}" data-rail="${id}">
-      <div class="track">${cards}</div>
-      <span class="rail-fade" aria-hidden="true"></span>
-      <button type="button" class="rail-btn prev" aria-label="Scroll left" tabindex="-1">‹</button>
-      <button type="button" class="rail-btn next" aria-label="Scroll right" tabindex="-1">›</button>
-      <span class="rail-hint" aria-hidden="true">swipe</span>
-    </div>
-  </section>`;
-}
-/**
- * The rows of cards above the library list.
- *
- * <p>Recently added, albums, artists and genres each get their own row, so
- * a new user can see what is in the library without searching.
- */
-function renderLibraryRails(){
-  const host=document.getElementById('libraryRails');
+function renderJoinPairs(all){
+  const host=document.getElementById('joinPairsList'),empty=document.getElementById('joinPairsEmpty');
   if(!host)return;
-  const all=(window._libTracks||[]).filter(matchesFolderFilter);
-  if(!all.length){host.innerHTML='';host.dataset.ready='';return;}
-  // The rows are only built again when what they hold has really changed,
-  // so the library can be redrawn without the rows flickering.
-  const key=[all.length,all[0]&&all[0].id,all[all.length-1]&&all[all.length-1].id,(_folderOff||[]).join('|')].join(':');
-  if(host.dataset.key===key&&host.dataset.ready==='1')return;
-  host.dataset.key=key;host.dataset.ready='1';
-
-  const recent=[...all].sort((a,b)=>(Number(b.dateAdded)||0)-(Number(a.dateAdded)||0)).slice(0,12);
-  const recentCards=recent.map(t=>`<div class="card" onclick="playTrackFromLibraryById('${encAttr(String(t.id))}')">
-      <div class="media">${t.albumArtUri?`<img loading="lazy" src="${escHtml(t.albumArtUri)}" alt="">`:'<div class="tint-lofi" style="height:100%"></div>'}<span class="fallback">${escHtml((t.album||'').slice(0,2).toUpperCase()||'\u266b')}</span></div>
-      <div class="body"><div class="title">${escHtml(t.title||'Untitled')}</div><div class="meta">${escHtml(t.artist||'Unknown artist')}</div></div>
-    </div>`).join('');
-
-  const groupCards=(mode,label,count)=>`<div class="card compact" onclick="openGroupDetail('${mode}','${encAttr(label)}')">
-      <div class="media" style="height:84px;display:grid;place-items:center;background:var(--e)">
-        <div style="text-align:center;padding:0 10px"><div style="font-size:11px;font-weight:800;color:var(--a);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(label)}</div><div style="font-size:10px;color:var(--m);margin-top:3px">${count} ${count===1?'song':'songs'}</div></div>
+  let joins=[];
+  try{
+    if(window.MixMindEverywhere&&all.length>=2){
+      const enriched=all.slice(0,400).map(t=>window.MixMindEverywhere.enrich({...t,duration:t.duration||(t.durationSec?t.durationSec*1000:180000)}));
+      joins=window.MixMindEverywhere.rankTopJoins(enriched,8)||[];
+      window._topJoins=joins;
+    }
+  }catch(e){}
+  if(!joins.length){host.innerHTML='';if(empty)empty.style.display='block';return;}
+  if(empty)empty.style.display='none';
+  host.innerHTML=joins.map(p=>{
+    const artA=artFor(p.a),artB=artFor(p.b);
+    return `<div class="join-card" role="button" tabindex="0" onclick="playJoinPair('${encAttr(String(p.a.id))}','${encAttr(String(p.b.id))}')">
+      <div class="join-art">${artA?`<img loading="lazy" src="${escHtml(artA)}" alt="" onerror="this.style.display='none'">`:'♫'}</div>
+      <div class="join-body">
+        <div class="join-key">${escHtml(p.a.key||'—')} → ${escHtml(p.b.key||'—')}</div>
+        <div class="join-title">${escHtml(p.a.title||'Song')} → ${escHtml(p.b.title||'Song')}</div>
+        <div class="join-sub">${escHtml(p.s.recipe)} · ${Math.round(p.s.overallConf*100)}%</div>
       </div>
-      <div class="body"><div class="rail-name">${escHtml(label)}</div><div class="rail-sub">${count} ${count===1?'song':'songs'}</div></div>
+      <div class="join-art">${artB?`<img loading="lazy" src="${escHtml(artB)}" alt="" onerror="this.style.display='none'">`:'♫'}</div>
     </div>`;
-
-  const albums=[...new Set(all.map(t=>(t.album||'Unknown album')).filter(Boolean))].sort();
-  const artists=[...new Set(all.map(t=>(t.artist||'Unknown artist')).filter(Boolean))].sort();
-  const genres=[...new Set(all.map(t=>(t.genre||'')).filter(Boolean))].sort();
-  const albumCounts={};for(const t of all){const a=t.album||'Unknown album';albumCounts[a]=(albumCounts[a]||0)+1}
-  const artistCounts={};for(const t of all){const a=t.artist||'Unknown artist';artistCounts[a]=(artistCounts[a]||0)+1}
-  const genreCounts={};for(const t of all){const a=t.genre||'';if(a)genreCounts[a]=(genreCounts[a]||0)+1}
-
-  let html='';
-  html+=railHtml('railRecent','Recently added',recent.length+' songs',recentCards);
-  if(albums.length)html+=railHtml('railAlbums','Albums',albums.length+' albums',albums.map(a=>groupCards('album',a,albumCounts[a]||0)).join(''));
-  if(artists.length)html+=railHtml('railArtists','Artists',artists.length+' artists',artists.map(a=>groupCards('artist',a,artistCounts[a]||0)).join(''));
-  if(genres.length)html+=railHtml('railGenres','Genres',genres.length+' genres',genres.map(g=>groupCards('genre',g,genreCounts[g]||0)).join(''));
-  host.innerHTML=html;
-  ['railRecent','railAlbums','railArtists','railGenres'].forEach(setupRail);
-  // The pairs that blend best are worked out after the screen has been
-  // painted.  Every song is compared with every other song, which is a lot
-  // of work, and the library belongs on the phone first.
-  scheduleJoinRail(host,all,key);
-}
-/**
- * Works out the pairs of songs that blend best and puts them above the
- * library.
- *
- * <p>The work happens after the screen has been painted, so the library
- * appears straight away and the pairs arrive a moment later.  If the
- * library has changed in the meantime the work is thrown away.
- */
-let _joinRailTimer=null;
-function scheduleJoinRail(host,all,key){
-  if(_joinRailTimer){clearTimeout(_joinRailTimer);_joinRailTimer=null;}
-  const run=()=>{
-    _joinRailTimer=null;
-    if(host.dataset.key!==key||!host.isConnected)return;
-    // The pairs that blend best.  This is what the engine is for, so it
-    // is shown where it can be heard.
-    let joins=[];
-    try{
-      if(window.MixMindEverywhere&&all.length>=2){
-        const enriched=all.slice(0,400).map(t=>window.MixMindEverywhere.enrich({...t,duration:t.duration||(t.durationSec?t.durationSec*1000:180000)}));
-        joins=window.MixMindEverywhere.rankTopJoins(enriched,8)||[];
-        window._topJoins=joins;
-      }
-    }catch(e){}
-    if(!joins.length)return;
-    const joinCards=joins.map(p=>`<div class="card compact" onclick="playJoinPair('${encAttr(String(p.a.id))}','${encAttr(String(p.b.id))}')">
-      <div class="media" style="height:84px;display:grid;place-items:center;background:var(--e)">
-        <div style="text-align:center;padding:0 8px">
-          <div style="font-size:12px;font-weight:800;color:var(--a)">${escHtml(p.a.key||'\u2014')} \u2192 ${escHtml(p.b.key||'\u2014')}</div>
-          <div style="font-size:10px;color:var(--m);margin-top:3px">${escHtml(p.s.recipe)} \u00b7 ${Math.round(p.s.overallConf*100)}%</div>
-        </div>
-      </div>
-      <div class="body"><div class="rail-name">${escHtml(p.a.title||'Song')} \u2192 ${escHtml(p.b.title||'Song')}</div><div class="rail-sub">${escHtml(p.a.artist||'Unknown artist')}</div></div>
-    </div>`).join('');
-    const holder=document.createElement('div');
-    holder.innerHTML=railHtml('railJoins','Best joins',joins.length+' pairs',joinCards);
-    const section=holder.firstElementChild;
-    if(!section)return;
-    const previous=host.querySelector('[data-rail="railJoins"]');
-    if(previous&&previous.parentElement)previous.parentElement.removeChild(previous);
-    host.insertBefore(section,host.firstChild);
-    setupRail('railJoins');
-  };
-  if(window.requestIdleCallback){try{requestIdleCallback(run,{timeout:700})}catch(e){setTimeout(run,60)}}
-  else setTimeout(run,60);
+  }).join('');
 }
 /**
  * Plays two songs one after the other, so a pair can be heard.
@@ -1629,7 +1877,45 @@ function playTrackFromLibraryById(id){
 /* CORE LIBRARY RENDERING */
 function isAndroid(){return typeof window.AndroidBridge !== 'undefined' && typeof AndroidBridge.scanLibrary === 'function'}
 function fmtDur(ms){if(!ms) return '—';const s=Math.round(ms/1000);const m=Math.floor(s/60);const r=s%60;return m+':'+String(r).padStart(2,'0')}
-function restoreQueueOrSeed(tracks){_queueInitialized=true;try{if(window.AndroidBridge&&typeof AndroidBridge.restoreQueueState==='function'){const state=JSON.parse(AndroidBridge.restoreQueueState()),ids=String(state.ids||'').split(',').filter(Boolean),byId=new Map(tracks.map(t=>[String(t.id),t])),saved=ids.map(id=>byId.get(id)).filter(Boolean);if(saved.length){_queueTracks=saved;_queueOrder=saved.slice();_queueMode=state.mode||'SEQUENTIAL';_currentIndex=Math.min(Math.max(Number(state.cursor)||0,0),saved.length-1);if(typeof AndroidBridge.setQueueMode==='function')AndroidBridge.setQueueMode(_queueMode);document.querySelectorAll('#queueSec .tab[data-queue-mode]').forEach(b=>b.classList.toggle('active',b.dataset.queueMode===_queueMode));updateTransportModeButtons();renderQueue();syncQueueNative(false);if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(_currentIndex);if(Number(state.positionMs)>0)AndroidBridge.seekToMs(Number(state.positionMs));if(state.wasPlaying){AndroidBridge.requestAudioFocus();AndroidBridge.playAt(_currentIndex);if(Number(state.positionMs)>0)AndroidBridge.seekToMs(Number(state.positionMs));}AndroidBridge.saveQueueState();return;}}}catch(e){} _queueMode=MMPrefs.str('mm.queueMode','SEQUENTIAL');buildQueueFrom(tracks,false);}
+function restoreQueueOrSeed(tracks){_queueInitialized=true;try{if(window.AndroidBridge&&typeof AndroidBridge.restoreQueueState==='function'){const state=JSON.parse(AndroidBridge.restoreQueueState()||'{}');if(applyRestoredQueue(state,tracks,true))return;}}catch(e){} _queueMode=MMPrefs.str('mm.queueMode','SEQUENTIAL');buildQueueFrom(tracks,false);}
+/**
+ * Puts a saved queue back.
+ *
+ * <p>The same saved queue is used in two places: when the app opens, and
+ * when the person comes back to it after it has been in the background.  The
+ * second time the phone is usually still playing, so the music is left
+ * alone and only the screen is put back.
+ *
+ * @param state the saved state, as the phone handed it over
+ * @param tracks the songs that are in the library
+ * @param takeOverPlayback true when the phone should start playing again
+ * @return true when a saved queue was put back
+ */
+function applyRestoredQueue(state,tracks,takeOverPlayback){
+  const ids=String((state&&state.ids)||'').split(',').filter(Boolean);
+  if(!ids.length||!Array.isArray(tracks)||!tracks.length)return false;
+  const byId=new Map(tracks.map(t=>[String(t.id),t]));
+  const saved=ids.map(id=>byId.get(id)).filter(Boolean);
+  if(!saved.length)return false;
+  _queueTracks=saved;_queueOrder=saved.slice();
+  _queueMode=(state&&state.mode)||'SEQUENTIAL';
+  _currentIndex=Math.min(Math.max(Number(state&&state.cursor)||0,0),saved.length-1);
+  if(typeof AndroidBridge.setQueueMode==='function')AndroidBridge.setQueueMode(_queueMode);
+  document.querySelectorAll('#queueSec .tab[data-queue-mode]').forEach(b=>b.classList.toggle('active',b.dataset.queueMode===_queueMode));
+  updateTransportModeButtons();renderQueue();syncQueueNative(false);
+  if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(_currentIndex);
+  const position=Number(state&&state.positionMs)||0;
+  if(takeOverPlayback){
+    if(position>0&&typeof AndroidBridge.seekToMs==='function')AndroidBridge.seekToMs(position);
+    if(state&&state.wasPlaying){
+      if(typeof AndroidBridge.requestAudioFocus==='function')AndroidBridge.requestAudioFocus();
+      if(typeof AndroidBridge.playAt==='function')AndroidBridge.playAt(_currentIndex);
+      if(position>0&&typeof AndroidBridge.seekToMs==='function')AndroidBridge.seekToMs(position);
+    }
+    if(typeof AndroidBridge.saveQueueState==='function')AndroidBridge.saveQueueState();
+  }
+  return true;
+}
 /**
  * Draws the library.
  *
@@ -1637,8 +1923,25 @@ function restoreQueueOrSeed(tracks){_queueInitialized=true;try{if(window.Android
  * @param partial true when more songs are still on the way
  */
 function renderLibrary(tracks,partial){
-  let cachedAnalysis={};try{cachedAnalysis=JSON.parse(localStorage.getItem('mm.analysisCache')||'{}')}catch(e){}
-  window._libTracks=tracks.map(t=>({...t,...(cachedAnalysis[String(t.id)]||{}),favorite:isFavorite(t)})); tracks=window._libTracks;
+  const cachedAnalysis=analysisStore();
+  if(partial&&window._libTracks&&window._libTracks.length){
+    // The library is already on the screen.  Only the songs that have just
+    // arrived are added to it, so the list that is on the screen is not
+    // drawn again for every page of the scan.
+    const known=new Set(window._libTracks.map(t=>String(t.id)));
+    for(const t of tracks){
+      const id=String(t.id);
+      if(known.has(id))continue;
+      known.add(id);
+      const hit=analysisFor(t);
+      const row=hit?Object.assign({},t,hit):Object.assign({},t);
+      row.favorite=isFavorite(t);
+      window._libTracks.push(row);
+    }
+    tracks=window._libTracks;
+  }else{
+    window._libTracks=tracks.map(t=>{const hit=analysisFor(t);const row=hit?Object.assign({},t,hit):Object.assign({},t);row.favorite=isFavorite(t);return row}); tracks=window._libTracks;
+  }
   // The pairs that blend best used to be worked out here, while the app
   // was still opening.  Every song was compared with every other song, so
   // it was the longest thing the app did, and nothing looked at the
@@ -1654,7 +1957,22 @@ function renderLibrary(tracks,partial){
   // the songs that had come in so far.
   if(!partial&&!_queueInitialized)restoreQueueOrSeed(tracks);
   // delegate to filtered renderer
-  window._visibleLibraryTracks=tracks;window._visibleLibraryLimit=100;renderLibraryFiltered(tracks);renderLikedView();renderPlaylists();
+  // A later scan page must update the data beneath the user's current view,
+  // not silently replace Artists/Albums/search with the unfiltered track list.
+  // Keep the visible page size too, so the library does not jump backwards.
+  const activeFilter=document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all';
+  const activeTab=document.querySelector('#libraryTabs .tab.active');
+  const visibleLimit=Math.max(100,Number(window._visibleLibraryLimit)||100);
+  filterLibrary(activeFilter,activeTab,true);
+  window._visibleLibraryLimit=visibleLimit;
+  const groupDetail=document.getElementById('groupDetail');
+  if(groupDetail&&groupDetail.style.display!=='none'&&window._detailMode&&window._detailName){
+    try{openGroupDetail(window._detailMode,encodeURIComponent(window._detailName))}catch(e){}
+  }
+  renderLikedView();renderPlaylists();
+  // The pairs are worked out in the background, after the screen has been
+  // painted, so they never hold the library up.
+  try{scheduleJoinPairs()}catch(e){}
 
 }
 /**
@@ -1688,7 +2006,7 @@ function showLaunch(stage){
  */
 function hideLaunch(){
   const host=document.getElementById('mmLaunch');
-  if(!host||_launchGone)return;
+  if(!host)return;
   _launchGone=true;
   // The screen stays up long enough that it does not flash and go, but no
   // longer.  Every extra moment here is a moment the person is looking at
@@ -1932,7 +2250,25 @@ window.onAudioFocusChange=function(state){
 };
 window.addEventListener('visibilitychange',()=>{
   if(document.hidden){ try{ if(window.AndroidBridge) AndroidBridge.saveQueueState(); }catch(e){} }
-  else { try{ if(window.AndroidBridge){ const s=AndroidBridge.restoreQueueState(); } }catch(e){} }
+  else {
+    // The page is in front again.  The launch screen is taken away now and
+    // not in a moment, because a moment spent in the background can be a
+    // long moment and the person is looking at the phone.
+    try{ hideLaunch(); }catch(e){}
+    // The queue that was saved when the app went away is put back, so the
+    // player is where it was left.  The phone is usually still playing, so
+    // the music is left alone and only the screen is put back.
+    try{
+      if(window.AndroidBridge&&typeof AndroidBridge.restoreQueueState==='function'&&_queueInitialized){
+        const tracks=Array.isArray(window._libTracks)?window._libTracks:[];
+        if(tracks.length){
+          let nativePlaying=false;
+          try{nativePlaying=!!(typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative())}catch(e){}
+          applyRestoredQueue(JSON.parse(AndroidBridge.restoreQueueState()||'{}'),tracks,!nativePlaying);
+        }
+      }
+    }catch(e){}
+  }
 });
 /**
  * The analysis is drawn on its own row, so it is never mixed up with the
@@ -1944,24 +2280,57 @@ window.addEventListener('mixmind:decode', e=>{
   const bar=document.getElementById('decodeStatus');
   const txt=document.getElementById('decodeState');
   const btn=document.getElementById('decodePauseBtn');
+  const scopeBtn=document.getElementById('decodeScopeBtn');
   if(!bar||!txt) return;
   if(d.state==='idle' && d.pending===0){ bar.style.display='none'; return; }
   bar.style.display='flex';
-  if(d.state==='paused') txt.textContent='Analysis paused • '+d.completed+' of '+d.total;
-  else if(d.state==='running') txt.textContent='Analysing '+d.completed+' of '+d.total+(d.pending?' • '+d.pending+' to go':'');
-  else txt.textContent=d.state+' • '+d.pending+' to go';
+  // The person is told what is being measured and how much of it there is.
+  // The number of songs the library holds and the number being measured are
+  // two different numbers, and showing only one of them made the analysis
+  // look like it was doing more than it was.
+  const scope=d.scope==='library'?'your library':'your queue';
+  const found=(d.librarySize||0)>0?(' • '+d.librarySize+' songs found'):'';
+  if(d.state==='paused') txt.textContent='Analysis paused • '+d.completed+' of '+d.total+' in '+scope;
+  else if(d.state==='running') txt.textContent='Analysing '+d.completed+' of '+d.total+' in '+scope+found;
+  else txt.textContent='Analysis '+d.state+' • '+d.pending+' to go';
   if(btn) btn.textContent= d.state==='paused' ? '▶' : '⏸';
+  if(scopeBtn) scopeBtn.textContent= d.scope==='library'?'All':'Queue';
   if(d.completed>0&&!_decodeRedraw){
     _decodeRedraw=setTimeout(()=>{
       _decodeRedraw=null;
+      // The library is only drawn again when it is the screen the person is
+      // looking at.  Drawing a whole library that nobody can see is work
+      // that makes the app feel slow for no reason.
       try{
-        const store=window.MixMindDecodeQueue.getStore();
-        const all=store.getAll();
-        if(all.length)renderLibrary(all);
+        const active=document.querySelector('.view.active');
+        if(active&&active.id==='view-library'){
+          const store=window.MixMindDecodeQueue.getStore();
+          const all=store.getAll();
+          if(all.length)renderLibrary(all);
+        }
       }catch(e){}
     },1500);
   }
 });
+/**
+ * Measures the whole library, or only the songs in the queue.
+ *
+ * <p>Only the songs in the queue are measured by default.  Measuring the
+ * whole library is the person's choice to make, because it takes a while
+ * and the app is doing the work.
+ */
+function toggleDecodeScope(){
+  try{
+    const q=window.MixMindDecodeQueue;
+    if(!q) return;
+    const next=q.getScope()==='library'?'queue':'library';
+    q.setScope(next);
+    toast(next==='library'
+      ? 'Measuring every song in your library. The app stays usable while it works.'
+      : 'Measuring only the songs in your queue.');
+    q.start();
+  }catch(e){}
+}
 let _queueTracks=[], _queueMode='SEQUENTIAL', _repeatMode='OFF', _saveRange='lastHour', _currentIndex=0, _queueInitialized=false;
 // The queue in the order the songs were chosen, before any shuffle.  It is
 // what the songs go back to when the shuffle is turned off.
@@ -2073,7 +2442,7 @@ function deleteRecipeByName(key){
   toast('Removed');
 }
 try{const phases=MMPrefs.keepJsonRead('mm.vibePhases',[]);if(Array.isArray(phases)&&phases.length)phases.forEach(p=>addVibePhase(p.vibe,p.minutes));else{addVibePhase('Warm-up',15);addVibePhase('Groove',30);addVibePhase('Lift',15)}renderVibeRecipes()}catch(e){addVibePhase('Groove',20)}
-let _folderOff=[], _history=[]; let _queueExpanded=false; let _nativeFolders=[];
+let _folderOff=[], _folderOffSetCacheRef=null, _folderOffSetCache=null, _history=[]; let _queueExpanded=false; let _nativeFolders=[];
 try{ _history=MMPrefs.keepJsonRead('mm.history',[]); if(!Array.isArray(_history))_history=[]; }catch(e){}
 function updateHistoryCount(){ const el=document.getElementById('historyCount'); if(el) el.textContent='History '+_history.length; renderMixes(); }
 updateHistoryCount();
@@ -2200,6 +2569,10 @@ const MM_GRIP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h2v2
  * there is never any doubt about what is sounding and what is coming.
  */
 function renderQueue(){
+  // The queue has changed, so the background measurement follows it.  A song
+  // the person has queued is measured; a song that is no longer in the queue
+  // stops being measured.
+  try{if(window.MixMindDecodeQueue&&typeof window.MixMindDecodeQueue.refresh==='function')window.MixMindDecodeQueue.refresh();}catch(e){}
   const list=document.getElementById('queueList'); const cnt=document.getElementById('queueCount'); const moreBtn=document.getElementById('queueShowMore');
   const nowHost=document.getElementById('queueNowPlaying');
   const upNextLabel=document.getElementById('queueUpNextLabel');
@@ -2217,7 +2590,7 @@ function renderQueue(){
   const limit=_queueExpanded? remaining : Math.min(5,remaining);
   const renderItem=(tr,i,k)=>{
     const title=escHtml(tr.title||'Untitled'),artist=escHtml(tr.artist||'Unknown');
-    const duration=fmtDur(tr.duration||((tr.durationSec||0)*1000)),art=tr.albumArtUri||'';
+    const duration=fmtDur(tr.duration||((tr.durationSec||0)*1000)),art=artFor(tr);
     const current=i===_currentIndex;
     const marker=current?(pl?'<span class="playing-bars" role="img" aria-label="Now playing"><i></i><i></i><i></i></span>':'<span aria-label="Paused">❚❚</span>'):String(i+1);
     const video=tr.isVideo?'<span class="q-badge">Video</span>':'';
@@ -2264,7 +2637,7 @@ function renderNowPlaying(){
   if(!host)return;
   const track=_queueTracks[_currentIndex];
   if(!track){host.innerHTML='';return}
-  const art=track.albumArtUri||'';
+  const art=artFor(track);
   const duration=fmtDur(track.duration||((track.durationSec||0)*1000));
   const video=track.isVideo?'<span class="q-badge">Video</span>':'';
   host.innerHTML=`<button class="q-now is-current" onclick="playAtIndex(${_currentIndex})" aria-label="Play ${escHtml(track.title||'song')}">
@@ -2321,7 +2694,7 @@ function removeFromQueue(i){_queueTracks.splice(i,1);renderQueue();syncQueueNati
 function clearPlayerForEmptyQueue(){_currentIndex=0;setPlayState(false);stopProgressPoll();setPlayerArtwork('');for(const id of ['miniTitle','sheetTitle']){const el=document.getElementById(id);if(el)el.textContent='Nothing playing'}for(const id of ['miniArtist','sheetMeta']){const el=document.getElementById(id);if(el)el.textContent=''}const sub=document.getElementById('miniSub');if(sub)sub.textContent='Choose music from your library';const prog=document.getElementById('miniProgress');if(prog)prog.style.width='0%';try{if(window.AndroidBridge){AndroidBridge.pauseTransport?.();AndroidBridge.abandonAudioFocus?.();AndroidBridge.stopForeground?.();AndroidBridge.setPlaybackState?.('PAUSED')}}catch(e){}}
 function clearQueue(){_queueTracks=[];_currentIndex=0;_activeVibePhases=[];_vibeStartedAt=0;_vibePausedAt=0;clearInterval(_vibeClockTimer);_vibeClockTimer=null;renderQueue();syncQueueNative(false);clearPlayerForEmptyQueue();const status=document.getElementById('vibeStatus');if(status)status.textContent='Queue cleared.'}
 function shuffleRest(){ if(_queueTracks.length<2) return; const cur=_queueTracks[_currentIndex]||_queueTracks[0]; const rest=_queueTracks.filter((_,i)=>i!==_currentIndex); for(let i=rest.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [rest[i],rest[j]]=[rest[j],rest[i]]; } _queueTracks=[cur,...rest];_currentIndex=0; renderQueue(); syncQueueNative(); telemetry('shuffle_rest'); }
-function nativeQueuePayload(){return JSON.stringify(_queueTracks.map(t=>({id:t.id,title:t.title,artist:t.artist,album:t.album||'',path:t.path||'',contentUri:t.contentUri||'',albumArtUri:t.albumArtUri||'',duration:t.duration||t.durationSec*1000||0,durationSec:t.durationSec||t.duration/1000,bpm:t.bpm,key:t.key})))}
+function nativeQueuePayload(){return JSON.stringify(_queueTracks.map(t=>({id:t.id,title:t.title,artist:t.artist,album:t.album||'',path:t.path||'',contentUri:t.contentUri||'',albumArtUri:t.albumArtUri||'',duration:t.duration||t.durationSec*1000||0,durationSec:t.durationSec||t.duration/1000,bpm:t.bpm,key:t.key,isVideo:!!t.isVideo})))}
 /**
  * A short mark of the queue as it stands.
  *
@@ -2433,7 +2806,7 @@ function editTag(track, field, given){
       if(t){ if(field==='bpm'){ if(track.bpm==null)delete t.bpm; else t.bpm=track.bpm; } else { if(track.key==null)delete t.key; else t.key=track.key; } store.upsertTrack(t); }
     }
   }catch(e){}
-  try{ const cached=JSON.parse(localStorage.getItem('mm.analysisCache')||'{}'); cached[String(track.id)]=Object.assign({},cached[String(track.id)],field==='bpm'?{bpm:track.bpm}:{key:track.key}); localStorage.setItem('mm.analysisCache',JSON.stringify(cached)); }catch(e){}
+  saveAnalysisResult(track,field==='bpm'?{bpm:track.bpm}:{key:track.key});
   renderQueue(); updateTransitionPill();
   telemetry('tag_edit_'+field);
 }
@@ -2444,45 +2817,87 @@ function editTag(track, field, given){
  * yet, so the list is taken from there when it is available and worked out
  * from the songs otherwise.
  */
+/**
+ * The folders the phone has, music and video alike.
+ *
+ * <p>Only the phone knows what is actually on the device.  A folder of
+ * WhatsApp videos has to be listed before it can be switched off, and the
+ * phone is the only one that can say the folder is there.
+ */
+let _libraryRoots=null;
+function nativeLibraryRoots(){
+  try{
+    if(typeof AndroidBridge!=='undefined'&&typeof AndroidBridge.listLibraryRoots==='function'){
+      const raw=AndroidBridge.listLibraryRoots();
+      const parsed=raw?JSON.parse(raw):null;
+      if(Array.isArray(parsed)){_libraryRoots=parsed;return parsed;}
+    }
+  }catch(e){}
+  return _libraryRoots||[];
+}
 function folderOptions(){
-  const direct=new Map();
+  const direct=new Map(),nativePaths=new Set(),trackCounts=new Map();
   for(const row of (window._nativeFolders||[])){
     const path=normaliseFolderPath(row&&row.path);
     if(!path)continue;
     direct.set(path,Number(row&&row.count)||0);
+    nativePaths.add(path);
   }
   for(const t of (window._libTracks||[])){
     const path=normaliseFolderPath(t&&t.path);
     const at=path.lastIndexOf('/');
     if(at<=0)continue;
     const folder=path.slice(0,at);
-    direct.set(folder,(direct.get(folder)||0)+1);
+    if(!nativePaths.has(folder))trackCounts.set(folder,(trackCounts.get(folder)||0)+1);
   }
-  // A folder counts the songs that are in folders inside it as well, so the
-  // number beside a folder is what switching it off would take away.
-  const counts=new Map();
+  for(const [folder,count] of trackCounts)direct.set(folder,count);
+  // Native counts are direct songs per folder. Add each descendant to its
+  // listed ancestors in proportion to path depth instead of comparing every
+  // folder with every other folder.
+  const counts=new Map(direct);
   for(const [folder,n] of direct){
-    let total=n;
-    for(const other of direct.keys()){
-      if(other!==folder&&other.startsWith(folder+'/'))total+=direct.get(other)||0;
+    let parent=folder;
+    while(true){
+      const cut=parent.lastIndexOf('/');
+      if(cut<=0)break;
+      parent=parent.slice(0,cut);
+      if(direct.has(parent))counts.set(parent,(counts.get(parent)||0)+n);
     }
-    counts.set(folder,total);
   }
-  return [...counts.entries()].map(([path,count])=>({path,name:folderName(path),count}))
-    .sort((a,b)=>a.name.localeCompare(b.name)||a.path.localeCompare(b.path));
+  // The phone knows about the folders of videos as well.  A folder of
+  // WhatsApp videos has to be listed, or it can never be switched off.
+  const kinds=new Map(),names=new Map();
+  for(const root of nativeLibraryRoots()){
+    const path=normaliseFolderPath(root&&root.path);
+    if(!path)continue;
+    kinds.set(path,String(root&&root.kind||'audio'));
+    if(root&&root.name)names.set(path,String(root.name));
+    if(!counts.has(path))counts.set(path,Number(root&&root.count)||0);
+  }
+  return [...counts.entries()].map(([path,count])=>({path,name:names.get(path)||folderName(path),count,kind:kinds.get(path)||'audio'}))
+    .sort((a,b)=>MM_LIBRARY_COLLATOR.compare(a.name,b.name)||MM_LIBRARY_COLLATOR.compare(a.path,b.path));
 }
 /**
  * Whether a folder is switched off, either on its own or because the
  * folder it sits in was switched off.
  */
-function folderIsOff(path){
-  const p=normaliseFolderPath(path);
-  if(!p)return false;
-  return (_folderOff||[]).some(off=>{
-    const o=normaliseFolderPath(off);
-    return o&&(p===o||p.startsWith(o+'/'));
-  });
+function folderOffRules(){
+  if(_folderOffSetCacheRef===_folderOff&&_folderOffSetCache)return _folderOffSetCache;
+  _folderOffSetCacheRef=_folderOff;
+  _folderOffSetCache=new Set((_folderOff||[]).map(normaliseFolderPath).filter(Boolean));
+  return _folderOffSetCache;
 }
+function folderPathIsExcluded(path,rules){
+  let current=normaliseFolderPath(path);
+  while(current){
+    if(rules.has(current))return true;
+    const cut=current.lastIndexOf('/');
+    if(cut<=0)break;
+    current=current.slice(0,cut);
+  }
+  return false;
+}
+function folderIsOff(path){return folderPathIsExcluded(path,folderOffRules())}
 /**
  * The name of a folder, without the whole path.
  */
@@ -2499,39 +2914,92 @@ function renderFolderChoices(){
   const summary=document.getElementById('folderSummary');
   if(!host)return;
   const opts=folderOptions();
+  if(!(window._folderChoiceDraft instanceof Map))window._folderChoiceDraft=new Map();
+  const draft=window._folderChoiceDraft;
+  for(const f of opts)if(!draft.has(f.path))draft.set(f.path,!folderIsOff(f.path));
+  const query=(document.getElementById('folderSearch')?.value||'').trim().toLowerCase();
+  const filtered=query?opts.filter(f=>(f.name+' '+f.path).toLowerCase().includes(query)):opts;
+  const limit=Math.max(100,Number(window._folderVisibleLimit)||100);
+  const shown=filtered.slice(0,limit);
   if(!opts.length){
     host.innerHTML='<div style="font-size:12px;color:var(--m)">No folders yet. Scan your library first.</div>';
     if(summary)summary.textContent='';
+    const more=document.getElementById('folderShowMore');if(more)more.style.display='none';
     return;
   }
-  host.innerHTML=opts.map(f=>{
-    const on=!folderIsOff(f.path);
+  host.innerHTML=shown.map(f=>{
+    const on=draft.get(f.path)!==false;
     return `<label class="folder-row${on?'':' is-off'}" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--s);border:1px solid var(--b);border-radius:10px">
-      <input type="checkbox" class="folder-choice" value="${escHtml(f.path)}" ${on?'checked':''} style="width:20px;height:20px;accent-color:var(--a);flex:0 0 auto">
+      <input type="checkbox" class="folder-choice" value="${escHtml(f.path)}" ${on?'checked':''} onchange="updateFolderChoice(this)" style="width:20px;height:20px;accent-color:var(--a);flex:0 0 auto">
       <span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.name)}</span><span style="display:block;font-size:11px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.path)}</span></span>
+      ${f.kind==='video'?'<span class="q-badge">Videos</span>':''}
       <span class="badge">${f.count}</span>
     </label>`;
-  }).join('');
+  }).join('')||'<div style="font-size:12px;color:var(--m)">No folders match this search.</div>';
+  const remaining=Math.max(0,filtered.length-shown.length);
+  const more=document.getElementById('folderShowMore');
+  if(more){more.style.display=remaining?'inline-flex':'none';more.textContent='Show more folders · '+remaining+' remaining';}
+  const page=document.getElementById('folderPageSummary');
+  if(page)page.textContent=filtered.length?(query?'Showing '+shown.length+' of '+filtered.length+' matching folders':'Showing '+shown.length+' of '+filtered.length+' folders'):'';
   if(summary){
-    const off=_folderOff.length;
-    summary.textContent=off?`${off} folder${off===1?'':'s'} off`:'All folders are on';
+    const off=[...draft.values()].filter(on=>!on).length;
+    summary.textContent=off?`${opts.length} folders · ${off} off`:`${opts.length} folders · All on`;
   }
+}
+function updateFolderChoice(input){
+  if(!input)return;
+  if(!(window._folderChoiceDraft instanceof Map))window._folderChoiceDraft=new Map();
+  window._folderChoiceDraft.set(normaliseFolderPath(input.value),!!input.checked);
+  input.closest('.folder-row')?.classList.toggle('is-off',!input.checked);
+}
+function searchFolderChoices(value){
+  window._folderVisibleLimit=100;
+  renderFolderChoices();
+}
+function showMoreFolderChoices(){
+  window._folderVisibleLimit=(window._folderVisibleLimit||100)+100;
+  renderFolderChoices();
 }
 /**
  * Saves the folders the user switched off.
  */
 function applyFolderChoices(){
-  const boxes=[...document.querySelectorAll('.folder-choice')];
-  const roots=boxes.filter(x=>!x.checked).map(x=>normaliseFolderPath(x.value)).filter(Boolean);
-  // A folder inside a folder that was switched off is off as well.
-  const off=new Set(roots);
-  for(const box of boxes){
-    const p=normaliseFolderPath(box.value);
-    if(roots.some(r=>p===r||p.startsWith(r+'/')))off.add(p);
+  const options=folderOptions(),optionPaths=new Set(options.map(f=>f.path));
+  const draft=window._folderChoiceDraft instanceof Map?window._folderChoiceDraft:new Map();
+  const roots=options.filter(f=>draft.get(f.path)===false).map(f=>f.path);
+  const rootSet=new Set(roots),off=new Set(roots);
+  for(const f of options)if(folderPathIsExcluded(f.path,rootSet))off.add(f.path);
+  // A previously excluded parent may not be a folder with direct songs, so
+  // it has no exact checkbox. Keep it off until every visible descendant is
+  // switched back on; this makes the saved choice reversible.
+  const staleRules=new Set((_folderOff||[]).map(normaliseFolderPath).filter(path=>path&&!optionPaths.has(path)));
+  const staleHasChildren=new Set(),staleHasOffChildren=new Set();
+  for(const f of options){
+    let parent=f.path;
+    while(true){
+      const cut=parent.lastIndexOf('/');
+      if(cut<=0)break;
+      parent=parent.slice(0,cut);
+      if(staleRules.has(parent)){
+        staleHasChildren.add(parent);
+        if(draft.get(f.path)===false)staleHasOffChildren.add(parent);
+      }
+    }
   }
-  // A folder that is not on the page any more stays off if it was off.
-  for(const previous of (_folderOff||[]))off.add(normaliseFolderPath(previous));
+  // Preserve an old excluded folder that has disappeared from the scan until
+  // the user has switched every surviving child back on. Walk each path's
+  // ancestors once rather than rescanning all folders for every old rule.
+  for(const path of staleRules)if(!staleHasChildren.has(path)||staleHasOffChildren.has(path))off.add(path);
   _folderOff=[...off].filter(Boolean);
+  // The phone is told which of its folders are wanted, so that a folder of
+  // videos the person does not want is left out of the scan itself.
+  try{
+    if(typeof AndroidBridge!=='undefined'&&typeof AndroidBridge.setLibraryRootSelected==='function'){
+      for(const f of options)AndroidBridge.setLibraryRootSelected(f.path,draft.get(f.path)!==false);
+    }
+  }catch(e){}
+  window._folderChoiceDraft=null;
+  window._folderVisibleLimit=100;
   persistFolderChoices();
   renderFolderChoices();
   const active=document.querySelector('#libraryTabs .tab.active');
@@ -2547,6 +3015,13 @@ function applyFolderChoices(){
  */
 function clearFolderFilter(){
   _folderOff=[];
+  try{
+    if(typeof AndroidBridge!=='undefined'&&typeof AndroidBridge.setLibraryRootSelected==='function'){
+      for(const f of folderOptions())AndroidBridge.setLibraryRootSelected(f.path,true);
+    }
+  }catch(e){}
+  window._folderChoiceDraft=null;
+  window._folderVisibleLimit=100;
   persistFolderChoices();
   renderFolderChoices();
   const active=document.querySelector('#libraryTabs .tab.active');
@@ -2626,7 +3101,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     // in the configuration the user left it in.
     MMPrefs.hydrate();
     setTheme(MMPrefs.str('mm.theme','midnight'));
-    if(localStorage.getItem('mm.libraryBrowseCollapsed')==='1'||MMPrefs.str('mm.browseCollapsed','0')==='1')toggleLibraryBrowse(false);
     if(MMPrefs.str('mm.foldersCollapsed','0')==='1')toggleFoldersSection(false);
     setupTabStrip();
     // The video files are only read when the person asks for them, and the
@@ -2661,7 +3135,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     const lastView=MMPrefs.str('mm.lastView','');
     const lastFilter=MMPrefs.str('mm.lastFilter','');
     if(lastView&&['home','library','playlists','liked','mixes'].includes(lastView))switchView(lastView);
-    if(lastFilter&&['all','album','artist','genre','folder','fav','most'].includes(lastFilter)){
+    if(lastFilter&&['all','album','artist','genre','folder'].includes(lastFilter)){
       const tab=document.querySelector('#libraryTabs .tab[data-filter="'+lastFilter+'"]');
       if(tab)filterLibrary(lastFilter,tab,true);
     }
@@ -2809,7 +3283,7 @@ function renderSavedMixes(){
   host.innerHTML=mixes.map((m,i)=>{
     const first=(m.ids||[]).map(String).map(id=>library.find(t=>String(t.id)===id)).find(Boolean)
       ||(m.refs||[]).map(ref=>matchTrack(ref)).find(Boolean);
-    const art=first&&first.albumArtUri?`<img src="${escHtml(first.albumArtUri)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='\u266b'">`:'♫';
+    const art=first&&artFor(first)?`<img src="${escHtml(artFor(first))}" alt="" onerror="this.style.display='none';this.parentNode.textContent='\u266b'">`:'♫';
     const when=m.at?new Date(m.at).toLocaleDateString():'';
     const name=String(m.name||'Mix');
     const key=JSON.stringify(name).replace(/"/g,'&quot;');
@@ -3224,7 +3698,7 @@ function renderMostPlayed(){
   if(empty)empty.style.display='none';
   host.innerHTML=tracks.slice(0,100).map((t,i)=>{
     const title=escHtml(t.title||'Untitled'),artist=escHtml(t.artist||'Unknown');
-    const art=t.albumArtUri||'';
+    const art=artFor(t);
     const liked=isFavorite(t);
     return `<div class="mp-row" style="--i:${i}"><span class="mp-rank${i<3?' top':''}">${i+1}</span>${art?`<div class="row-art sm"><img src="${escHtml(art)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='\u266b'"></div>`:`<div class="row-art sm" style="background:var(--e)">♫</div>`}<div class="q-copy"><div class="q-title">${title}</div><div class="q-artist">${artist}</div></div><button class="q-btn mp-like${liked?' is-liked':''}" aria-label="${liked?'Remove':'Add'} ${title} ${liked?'from':'to'} Liked" aria-pressed="${liked?'true':'false'}" onclick="toggleMostPlayedFavorite(${i})">${liked?LIKE_FILLED_ICON:LIKE_OUTLINE_ICON}</button><button class="q-btn" aria-label="Play ${title}" onclick="playMostPlayedTrack(${i})">▶</button></div>`;
   }).join('');
@@ -3413,12 +3887,47 @@ function moveQueueItem(from,delta){
 }
 
 /* ---------- video in the unified player ---------- */
+/**
+ * Tells the phone where to draw the video.
+ *
+ * <p>The video is drawn by the phone, on a surface that sits behind the
+ * page.  The page says where the picture of the song would be, so that the
+ * video is drawn in the same place instead of somewhere else.  When the
+ * player sheet is shut the video is drawn over the whole screen.
+ */
+let _videoFrameTimer=null;
+function tellPhoneWhereToShowTheVideo(hasVideo){
+  try{
+    if(!window.AndroidBridge||typeof AndroidBridge.setVideoFrame!=='function')return;
+    if(!hasVideo){
+      if(_videoFrameTimer){clearTimeout(_videoFrameTimer);_videoFrameTimer=null;}
+      AndroidBridge.setVideoFrame(JSON.stringify({x:0,y:0,w:0,h:0}));
+      return;
+    }
+    if(_videoFrameTimer)clearTimeout(_videoFrameTimer);
+    _videoFrameTimer=setTimeout(()=>{
+      _videoFrameTimer=null;
+      try{
+        const sheet=document.getElementById('playerSheet');
+        const open=sheet&&sheet.classList.contains('open');
+        const frame=document.querySelector('.sheet-art-wrap');
+        let rect={x:0,y:0,w:window.innerWidth,h:window.innerHeight};
+        if(open&&frame){
+          const r=frame.getBoundingClientRect();
+          if(r.width>4&&r.height>4)rect={x:r.left,y:r.top,w:r.width,h:r.height};
+        }
+        AndroidBridge.setVideoFrame(JSON.stringify(rect));
+      }catch(e){}
+    },80);
+  }catch(e){}
+}
 window.onNativeVideoState=function(state){
   const sheet=document.getElementById('playerSheet');
   const hasVideo=!!(state&&state.hasVideo);
   if(sheet)sheet.classList.toggle('video-mode',hasVideo);
   const eyebrow=document.getElementById('sheetEyebrow');
   if(eyebrow&&hasVideo)eyebrow.textContent='Now playing · video';
+  tellPhoneWhereToShowTheVideo(hasVideo);
   document.querySelectorAll('#queueList .row[data-queue-index],#sheetQueue .row[data-queue-index]').forEach(row=>{
     const idx=Number(row.getAttribute('data-queue-index'));
     const track=_queueTracks[idx];
@@ -3451,5 +3960,6 @@ function recordPlayFor(track){
 <div class="backdrop" id="mixActionModal" onclick="if(event.target===this) closeMixActions()"><div class="modal action-modal"><div style="padding:18px 20px"><div id="mixActionTitle" style="font-size:18px;font-weight:700;margin-bottom:14px"></div><div id="mixActionButtons" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn btn-g" style="width:100%;justify-content:center;margin-top:12px;height:46px" onclick="closeMixActions()">Cancel</button></div></div></div>
 <div class="backdrop" id="tagEditModal" onclick="if(event.target===this) closeTagEditor()"><div class="modal action-modal"><div style="padding:18px 20px"><div id="tagEditTitle" style="font-size:18px;font-weight:700;margin-bottom:12px"></div><input id="tagEditInput" aria-label="New value" style="width:100%;min-height:46px;background:var(--e);border:1px solid var(--b);border-radius:10px;color:var(--t);padding:0 12px;font-size:15px"><div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-g" style="flex:1;justify-content:center;min-height:46px" onclick="closeTagEditor()">Cancel</button><button class="btn btn-p" style="flex:1;justify-content:center;min-height:46px" onclick="saveTagEdit()">Save</button></div></div></div></div>
 <div class="backdrop" id="trackActionModal" onclick="if(event.target===this) closeTrackMenu()"><div class="modal action-modal"><div style="padding:18px 20px"><div id="trackActionTitle" style="font-size:18px;font-weight:700;margin-bottom:14px"></div><div id="trackActionButtons" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn btn-g" style="width:100%;justify-content:center;margin-top:12px;height:46px" onclick="closeTrackMenu()">Cancel</button></div></div></div>
+<script src="mixmind-player-transformation/ui.js"></script>
 </body>
 </html>

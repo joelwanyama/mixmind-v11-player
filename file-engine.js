@@ -504,6 +504,9 @@ const FileEngine = {
     const curve = [];
 
     let prevSpectrum = new Float32Array(fftSize / 2);
+    let currentSpectrum = new Float32Array(fftSize / 2);
+    const real = new Float32Array(fftSize);
+    const imag = new Float32Array(fftSize);
 
     for (let start = 0; start < channelData.length; start += windowSize) {
       const end = Math.min(channelData.length, start + windowSize);
@@ -527,27 +530,33 @@ const FileEngine = {
       // 2. Phase 2A: Proper Multi-frame Spectral Flux
       let windowFlux = 0;
       const frameStep = Math.floor(windowSize / framesPerWindow);
-      
+
       for (let f = 0; f < framesPerWindow; f++) {
         const frameStart = start + f * frameStep;
         if (frameStart + fftSize > channelData.length) break;
 
-        const real = new Float32Array(fftSize);
-        const imag = new Float32Array(fftSize);
+        // The working space is made once and used again.  The transform
+        // writes over every value it is given, so the numbers that come out
+        // are exactly the same, and the app does not spend its time making
+        // three thousand little arrays.
         for (let i = 0; i < fftSize; i++) {
           // Apply Hann window to reduce spectral leakage
           real[i] = channelData[frameStart + i] * win[i];
         }
-        
+        for (let i = 0; i < fftSize; i++) imag[i] = 0;
+
         this.fft(real, imag);
-        
-        const currentSpectrum = new Float32Array(fftSize / 2);
+
         for (let i = 0; i < fftSize / 2; i++) {
           currentSpectrum[i] = Math.sqrt(real[i] * real[i] + imag[i] * imag[i]);
           const diff = currentSpectrum[i] - prevSpectrum[i];
           if (diff > 0) windowFlux += diff;
         }
-        prevSpectrum = currentSpectrum; // Carry forward for continuity
+        // The two sets of numbers swap places, so the one that was just
+        // measured becomes the one the next frame is compared with.
+        const spare = prevSpectrum;
+        prevSpectrum = currentSpectrum;
+        currentSpectrum = spare; // Carry forward for continuity
       }
 
       curve.push({
@@ -663,29 +672,32 @@ const FileEngine = {
     return bestMode === 'major' ? camelotMajor[bestRoot] : camelotMinor[bestRoot];
   },
 
-  detectKeyDetailed(buffer, options = {}) {
+  /**
+   * The plan for finding the key of a song.
+   *
+   * <p>The work is split into three parts — the plan, the counting and the
+   * answer — so that the same counting can be done in one go or a piece at
+   * a time.  The answer is exactly the same either way.
+   */
+  _keyPlan(buffer, options = {}) {
     const sampleRate = buffer.sampleRate;
     const frameSize = options.frameSize || 4096;
     const maxFrames = options.maxFrames || 90;
     const regions = options.regions || [
       [0.10, 0.90]
     ];
-    const chromagram = new Float32Array(12);
-    const c2 = 65.41;
 
-    const goertzelMono = (frameStart, freq) => {
-      const k = Math.round(frameSize * freq / sampleRate);
-      const coeff = 2 * Math.cos((2 * Math.PI * k) / frameSize);
-      let s1 = 0, s2 = 0;
-      const end = Math.min(frameStart + frameSize, buffer.length);
-      for (let i = frameStart; i < end; i++) {
-        const s0 = this.getMonoSample(buffer, i) + coeff * s1 - s2;
-        s2 = s1; s1 = s0;
-      }
-      return s1 * s1 + s2 * s2 - s1 * s2 * coeff;
-    };
+    // The channels are taken out of the sound once, here.  The tone of the
+    // song is looked for in the same part of the sound over and over — five
+    // times for each of the twelve notes, for each of ninety frames — and
+    // asking the sound for its channel every single time cost two whole
+    // seconds of a frozen screen for one song.  The numbers that come out
+    // are exactly the same.
+    const channelCount = buffer.numberOfChannels || 1;
+    const channelData = [];
+    for (let ch = 0; ch < channelCount; ch++) channelData.push(buffer.getChannelData(ch));
 
-    let framesUsed = 0;
+    const frames = [];
     regions.forEach(([a, b]) => {
       const rangeStart = Math.floor(buffer.length * Math.max(0, Math.min(1, a)));
       const rangeEnd = Math.floor(buffer.length * Math.max(0, Math.min(1, b)));
@@ -694,18 +706,90 @@ const FileEngine = {
       for (let f = 0; f < framesForRegion; f++) {
         const s = rangeStart + f * step;
         if (s + frameSize > buffer.length) break;
-        framesUsed++;
-        for (let n = 0; n < 12; n++) {
-          let energy = 0;
-          for (let oct = 0; oct <= 4; oct++) {
-            const freq = c2 * Math.pow(2, n / 12 + oct);
-            if (freq < sampleRate * 0.45) energy += goertzelMono(s, freq);
-          }
-          chromagram[n] += energy;
-        }
+        frames.push(s);
       }
     });
 
+    return { sampleRate, frameSize, channelCount, channelData, frames, framesUsed: frames.length };
+  },
+
+  /**
+   * The tone of one part of the sound, added to the count.
+   */
+  _keyAccumulate(chromagram, buffer, plan, frameStart) {
+    const { sampleRate, frameSize, channelCount, channelData } = plan;
+    const ch0 = channelData[0];
+    const ch1 = channelCount > 1 ? channelData[1] : null;
+    const ch2 = channelCount > 2 ? channelData[2] : null;
+    const c2 = 65.41;
+
+    const goertzelMono = (start, freq) => {
+      const k = Math.round(frameSize * freq / sampleRate);
+      const coeff = 2 * Math.cos((2 * Math.PI * k) / frameSize);
+      let s1 = 0, s2 = 0;
+      const end = Math.min(start + frameSize, buffer.length);
+      if (ch2) {
+        for (let i = start; i < end; i++) {
+          let sum = (ch0[i] || 0) + (ch1[i] || 0) + (ch2[i] || 0);
+          for (let ch = 3; ch < channelCount; ch++) sum += (channelData[ch][i] || 0);
+          const s0 = sum / channelCount + coeff * s1 - s2;
+          s2 = s1; s1 = s0;
+        }
+      } else if (ch1) {
+        for (let i = start; i < end; i++) {
+          const sample = ((ch0[i] || 0) + (ch1[i] || 0)) / channelCount;
+          const s0 = sample + coeff * s1 - s2;
+          s2 = s1; s1 = s0;
+        }
+      } else {
+        for (let i = start; i < end; i++) {
+          const sample = (ch0[i] || 0);
+          const s0 = sample + coeff * s1 - s2;
+          s2 = s1; s1 = s0;
+        }
+      }
+      return s1 * s1 + s2 * s2 - s1 * s2 * coeff;
+    };
+
+    for (let n = 0; n < 12; n++) {
+      let energy = 0;
+      for (let oct = 0; oct <= 4; oct++) {
+        const freq = c2 * Math.pow(2, n / 12 + oct);
+        if (freq < sampleRate * 0.45) energy += goertzelMono(frameStart, freq);
+      }
+      chromagram[n] += energy;
+    }
+  },
+
+  detectKeyDetailed(buffer, options = {}) {
+    const plan = this._keyPlan(buffer, options);
+    const chromagram = new Float32Array(12);
+    for (let i = 0; i < plan.frames.length; i++) {
+      this._keyAccumulate(chromagram, buffer, plan, plan.frames[i]);
+    }
+    return this._keyFinish(chromagram, plan);
+  },
+
+  /**
+   * The key of the song, found without holding the screen still.
+   *
+   * <p>The same work as detectKeyDetailed, but the screen is given a turn
+   * between the parts of the song, so the app stays usable while a song is
+   * being measured.  The answer is exactly the same.
+   */
+  async detectKeyDetailedAsync(buffer, options = {}) {
+    const plan = this._keyPlan(buffer, options);
+    const chromagram = new Float32Array(12);
+    let since = 0;
+    for (let i = 0; i < plan.frames.length; i++) {
+      this._keyAccumulate(chromagram, buffer, plan, plan.frames[i]);
+      if (++since >= 4) { since = 0; await yieldToUI(); }
+    }
+    return this._keyFinish(chromagram, plan);
+  },
+
+  _keyFinish(chromagram, plan) {
+    const framesUsed = plan.framesUsed;
     const maxE = Math.max(...chromagram);
     if (maxE > 0) for (let i = 0; i < 12; i++) chromagram[i] /= maxE;
 
