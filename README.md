@@ -34,7 +34,28 @@ library, and plays, but it has no access to the device media store.
 
 The repository keeps its old name so that the published address stays the
 same; the contents are the current payload. The release this mirrors is
-`MixMind-V16-release.apk`.
+`MixMind-V17-release.apk`.
+
+## V17
+
+Three faults the owner found on the phone after V16 are repaired:
+
+* **The music carries on.** Coming back to the app after opening another
+  app no longer puts the music back at the start of the song. The phone
+  leaves the song alone when it is already playing, and the page never
+  asks for the music to be started when the app comes back to the front.
+* **The videos come in.** The videos are read on a permission of their own.
+  The answer to that permission is now taken, the library is thrown away
+  and read again, the page is told, and a failure to read the videos is
+  said out loud instead of being swallowed. A video also has a number of
+  its own, below zero, so a song and a video can never be the same item.
+* **The music library in the settings is quick.** A switch that is pressed
+  no longer draws the whole list again, it keeps the focus, and the list
+  of folders is worked out once. The choice is sent to the phone in one
+  piece, so the phone writes the list out once and not once for every
+  folder in it.
+
+The lag-free performance of V16 is preserved.
 
 ## V16
 

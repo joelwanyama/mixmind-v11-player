@@ -1577,7 +1577,7 @@ function getFolder(p){ if(!p) return 'Unknown'; const s=String(p).replace(/\\/g,
 function getFolderName(dir){ if(!dir) return 'Unknown'; const s=String(dir).replace(/\\/g,'/').split('/').filter(Boolean); return s[s.length-1]||'Unknown'; }
 function groupBy(list,keyFn){ const m=new Map(); for(const t of list){ const k=String(keyFn(t)||'Unknown').trim()||'Unknown'; if(!m.has(k)) m.set(k,[]); m.get(k).push(t);} return m; }
 const MM_LIBRARY_COLLATOR=new Intl.Collator(undefined,{sensitivity:'base',numeric:false});
-function sortLibrary(mode){window._sortMode=mode;const tracks=[...(window._libTracks||[])];tracks.sort((a,b)=>mode==='title'?MM_LIBRARY_COLLATOR.compare(String(a.title||''),String(b.title||'')):mode==='artist'?MM_LIBRARY_COLLATOR.compare(String(a.artist||''),String(b.artist||'')):(Number(b.dateAdded||0)-Number(a.dateAdded||0)));window._libTracks=tracks;filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
+function sortLibrary(mode){window._sortMode=mode;const tracks=[...(window._libTracks||[])];tracks.sort((a,b)=>mode==='title'?MM_LIBRARY_COLLATOR.compare(String(a.title||''),String(b.title||'')):mode==='artist'?MM_LIBRARY_COLLATOR.compare(String(a.artist||''),String(b.artist||'')):(Number(b.dateAdded||0)-Number(a.dateAdded||0)));window._libTracks=tracks;forgetFolderOptions();filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
 /**
  * Whether a song is in a folder the user left on.
  *
@@ -2211,19 +2211,84 @@ function isAndroid(){return typeof window.AndroidBridge !== 'undefined' && typeo
 function fmtDur(ms){if(!ms) return '—';const s=Math.round(ms/1000);const m=Math.floor(s/60);const r=s%60;return m+':'+String(r).padStart(2,'0')}
 function restoreQueueOrSeed(tracks){_queueInitialized=true;try{if(window.AndroidBridge&&typeof AndroidBridge.restoreQueueState==='function'){const state=JSON.parse(AndroidBridge.restoreQueueState()||'{}');if(applyRestoredQueue(state,tracks,true))return;}}catch(e){} _queueMode=MMPrefs.str('mm.queueMode','SEQUENTIAL');buildQueueFrom(tracks,false);}
 /**
+ * Whether the phone is playing at this moment.
+ *
+ * @return true when the phone has a song playing
+ */
+function nativeIsPlaying(){
+  try{return !!(window.AndroidBridge&&typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative())}catch(e){return false}
+}
+/**
+ * The song the phone is on, as its number.
+ *
+ * @return the number of the song, or null when the phone is not on a song
+ */
+function nativeCurrentId(){
+  try{
+    if(!window.AndroidBridge||typeof AndroidBridge.getCurrentTrackJson!=='function')return null;
+    const cur=JSON.parse(AndroidBridge.getCurrentTrackJson()||'{}');
+    return cur&&cur.id!=null?String(cur.id):null;
+  }catch(e){return null}
+}
+/**
+ * Where the phone's cursor is.
+ *
+ * @return the place of the cursor in the phone's queue, or -1
+ */
+function nativeCursorIndex(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.getCurrentIndex==='function'){
+      const n=Number(AndroidBridge.getCurrentIndex());
+      return Number.isFinite(n)?n:-1;
+    }
+  }catch(e){}
+  return -1;
+}
+/**
+ * Puts the place in the song back, if it was lost.
+ *
+ * <p>When the app comes back to the front the phone usually still has the
+ * song and the place in it, and nothing is done.  Only when the place was
+ * really lost is the song put back where it was.  The song is never begun
+ * again from the start.
+ *
+ * @param positionMs the place the song was left at
+ * @return true when the place was put back
+ */
+function restoreSavedPosition(positionMs){
+  const saved=Number(positionMs)||0;
+  if(saved<=0)return false;
+  if(!window.AndroidBridge||typeof AndroidBridge.seekToMs!=='function')return false;
+  // The place belongs to one song.  If the phone is on another song, the
+  // place is not put back onto it.
+  const restored=String((_queueTracks[_currentIndex]||{}).id||'');
+  const current=nativeCurrentId();
+  if(restored&&current&&restored!==current)return false;
+  let nativePos=0;
+  try{nativePos=Number(AndroidBridge.getPositionMs())||0}catch(e){}
+  // The song is at the place it was left.  There is nothing to do.
+  if(Math.abs(nativePos-saved)<2000)return false;
+  try{AndroidBridge.seekToMs(saved);return true}catch(e){return false}
+}
+/**
  * Puts a saved queue back.
  *
  * <p>The same saved queue is used in two places: when the app opens, and
- * when the person comes back to it after it has been in the background.  The
- * second time the phone is usually still playing, so the music is left
- * alone and only the screen is put back.
+ * when the person comes back to it after it has been in the background.
+ *
+ * <p>The music is never begun again from the start because the app came
+ * back to the front.  The phone is asked what it is doing, and it is left
+ * to carry on with the song and the place in it that it already has.
+ * Playback is only started when there is nothing playing at all, which is
+ * the case when the app has just been opened.
  *
  * @param state the saved state, as the phone handed it over
  * @param tracks the songs that are in the library
- * @param takeOverPlayback true when the phone should start playing again
+ * @param mayStartPlayback true when the app has just been opened, so that
+ *        the saved song may be started if nothing is playing
  * @return true when a saved queue was put back
  */
-function applyRestoredQueue(state,tracks,takeOverPlayback){
+function applyRestoredQueue(state,tracks,mayStartPlayback){
   const ids=String((state&&state.ids)||'').split(',').filter(Boolean);
   if(!ids.length||!Array.isArray(tracks)||!tracks.length)return false;
   const byId=new Map(tracks.map(t=>[String(t.id),t]));
@@ -2234,17 +2299,31 @@ function applyRestoredQueue(state,tracks,takeOverPlayback){
   _currentIndex=Math.min(Math.max(Number(state&&state.cursor)||0,0),saved.length-1);
   if(typeof AndroidBridge.setQueueMode==='function')AndroidBridge.setQueueMode(_queueMode);
   document.querySelectorAll('#queueSec .tab[data-queue-mode]').forEach(b=>b.classList.toggle('active',b.dataset.queueMode===_queueMode));
-  updateTransportModeButtons();renderQueue();syncQueueNative(false);
-  if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(_currentIndex);
+  updateTransportModeButtons();renderQueue();
+  // The phone is told what the queue is.  It is told in a way that keeps
+  // the song that is playing where it is.
+  syncQueueNative(false);
   const position=Number(state&&state.positionMs)||0;
-  if(takeOverPlayback){
-    if(position>0&&typeof AndroidBridge.seekToMs==='function')AndroidBridge.seekToMs(position);
+  // The cursor is only moved when the phone is not already there.  Asking
+  // the phone to move its cursor to the place it is already in used to
+  // take the song that was playing and begin it again from the start.
+  const nativeIndex=nativeCursorIndex();
+  if(nativeIndex!==_currentIndex&&typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(_currentIndex);
+  if(mayStartPlayback&&!nativeIsPlaying()){
+    // The app has just been opened and there is no music yet.  The song is
+    // started where it was left.
     if(state&&state.wasPlaying){
       if(typeof AndroidBridge.requestAudioFocus==='function')AndroidBridge.requestAudioFocus();
       if(typeof AndroidBridge.playAt==='function')AndroidBridge.playAt(_currentIndex);
       if(position>0&&typeof AndroidBridge.seekToMs==='function')AndroidBridge.seekToMs(position);
+    }else if(position>0&&typeof AndroidBridge.seekToMs==='function'){
+      AndroidBridge.seekToMs(position);
     }
     if(typeof AndroidBridge.saveQueueState==='function')AndroidBridge.saveQueueState();
+  }else{
+    // The app has come back to the front.  The music is left exactly as it
+    // is.  Only a place that was lost is put back.
+    restoreSavedPosition(position);
   }
   return true;
 }
@@ -2273,6 +2352,7 @@ function renderLibrary(tracks,partial){
     tracks=window._libTracks;
   }else{
     window._libTracks=tracks.map(t=>{const hit=analysisFor(t);const row=hit?Object.assign({},t,hit):Object.assign({},t);row.favorite=isFavorite(t);return row}); tracks=window._libTracks;
+    forgetFolderOptions();
   }
   // The pairs that blend best used to be worked out here, while the app
   // was still opening.  Every song was compared with every other song, so
@@ -2361,7 +2441,7 @@ function armLaunchTimeout(){
   setTimeout(()=>{try{if(!_launchGone)hideLaunch();}catch(e){}},6000);
 }
 function signalLaunch(stage){try{if(window.AndroidBridge&&typeof AndroidBridge.setLaunchStatus==='function')AndroidBridge.setLaunchStatus(stage)}catch(e){}showLaunch(stage);}
-function signalPlayerReady(){try{if(window.AndroidBridge&&typeof AndroidBridge.playerReady==='function')AndroidBridge.playerReady()}catch(e){}}
+function signalPlayerReady(){window._pageAlive=true;try{if(window.AndroidBridge&&typeof AndroidBridge.playerReady==='function')AndroidBridge.playerReady()}catch(e){}}
 /**
  * Reads the music on the device.
  *
@@ -2404,7 +2484,7 @@ async function handleScan(){
     if(typeof AndroidBridge.scanLibraryPage==='function'){
       const page=JSON.parse(AndroidBridge.scanLibraryPage(SCAN_PAGE,0));
       tracks=Array.isArray(page&&page.items)?page.items:[];
-      if(page&&Array.isArray(page.folders))window._nativeFolders=page.folders;
+      if(page&&Array.isArray(page.folders)){window._nativeFolders=page.folders;forgetFolderOptions();}
     }else if(typeof AndroidBridge.scanLibraryWithOffset==='function'){
       const batch=SCAN_PAGE; let offset=0, chunk=[];
       do{ chunk=JSON.parse(offset===0?AndroidBridge.scanLibrary():AndroidBridge.scanLibraryWithOffset(batch,offset)); if(!Array.isArray(chunk))chunk=[]; tracks.push(...chunk); offset+=chunk.length; }while(chunk.length===batch && offset<100000);
@@ -2493,7 +2573,7 @@ function showScanProgress(tracks){
  * come the next page is asked for, so every song arrives.
  */
 window.onNativeLibraryScanned=function(payload){
-  let page={items:[],videos:[],total:0,offset:0,error:'',permissionMissing:false,folders:[]};
+  let page={items:[],videos:[],total:0,offset:0,error:'',permissionMissing:false,videoError:'',folders:[]};
   try{
     // The native side hands over an object; an older build handed over the
     // same thing as text.  Both are accepted, because a library that never
@@ -2505,7 +2585,12 @@ window.onNativeLibraryScanned=function(payload){
   const btn=document.getElementById('scanBtn');
   const items=Array.isArray(page.items)?page.items:[];
   const videos=Array.isArray(page.videos)?page.videos:[];
-  if(Array.isArray(page.folders)&&page.folders.length)window._nativeFolders=page.folders;
+  if(Array.isArray(page.folders)&&page.folders.length){window._nativeFolders=page.folders;forgetFolderOptions();}
+  // The reason the videos could not be read is kept.  A library without
+  // videos in it and a library that was not allowed to read the videos
+  // look the same otherwise, and the person is left thinking that the
+  // phone holds no videos at all.
+  window._lastVideoError=String(page.videoError||'')||window._lastVideoError||'';
 
   if(page.error){
     if(btn){btn.textContent='↺ Scan';btn.disabled=false}
@@ -2515,6 +2600,7 @@ window.onNativeLibraryScanned=function(payload){
     }else{
       setScanStatus('Your music could not be read. Tap Scan to try again.');
     }
+    applyVideoScanStatus();
     return;
   }
 
@@ -2554,6 +2640,39 @@ window.onNativeLibraryScanned=function(payload){
   }
   if(btn){btn.textContent='↺ Scan';btn.disabled=false}
   finishScan(_scanTracks);
+  applyVideoScanStatus();
+};
+/**
+ * Says why the videos are not in the library.
+ *
+ * <p>A library that could not read the videos and a library that holds no
+ * videos look the same on the screen.  The reason is said out loud, so
+ * that the person is not left thinking that the phone has no videos.
+ */
+function applyVideoScanStatus(){
+  const why=String(window._lastVideoError||'');
+  if(!why)return;
+  if(why==='permission')setScanStatus('MixMind needs your permission to read your videos. Tap Videos, then allow it in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.');
+  else setScanStatus('Your videos could not be read. Tap Scan to try again.');
+}
+/**
+ * The answer to the question about reading the videos.
+ *
+ * <p>The videos are read on their own permission, and the library that
+ * was read without it holds no videos at all.  When the permission is
+ * given, the phone reads the library again with the videos in it and hands
+ * it over, and the videos are on the screen.
+ *
+ * @param granted true when the videos may be read
+ */
+window.onMixMindVideoPermissionResult=function(granted){
+  if(granted){
+    // The phone reads the library again by itself, and hands the new
+    // library over when it is ready.  The videos are on the screen then.
+    setScanStatus('Reading your videos\u2026');
+  }else{
+    setScanStatus('MixMind cannot read your videos. Turn on Media access in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.');
+  }
 };
 window.onMixMindPermissionResult=function(granted){
   const empty=document.getElementById('emptyState');
@@ -2591,12 +2710,17 @@ window.addEventListener('visibilitychange',()=>{
     // player is where it was left.  The phone is usually still playing, so
     // the music is left alone and only the screen is put back.
     try{
-      if(window.AndroidBridge&&typeof AndroidBridge.restoreQueueState==='function'&&_queueInitialized){
+      // The queue that was saved when the app went away is put back, so
+      // the player is where it was left.
+      //
+      // The music is not started again.  The phone is asked what it is
+      // doing and it carries on with the song and the place in it that it
+      // already has.  This is what made the music begin again from the
+      // beginning every time another app had been opened.
+      if(window.AndroidBridge&&typeof AndroidBridge.restoreQueueState==='function'&&_queueInitialized&&window._pageAlive!==false){
         const tracks=Array.isArray(window._libTracks)?window._libTracks:[];
         if(tracks.length){
-          let nativePlaying=false;
-          try{nativePlaying=!!(typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative())}catch(e){}
-          applyRestoredQueue(JSON.parse(AndroidBridge.restoreQueueState()||'{}'),tracks,!nativePlaying);
+          applyRestoredQueue(JSON.parse(AndroidBridge.restoreQueueState()||'{}'),tracks,false);
         }
       }
     }catch(e){}
@@ -3130,7 +3254,11 @@ function nativeQueueInSync(){return !!window._nativeQueueSignature&&window._nati
  * still in the new queue.  Only when the song is gone is the new queue
  * started, and then it starts where the person was.
  */
-function syncQueueNative(preservePlayback=true){try{if(!window.AndroidBridge||typeof AndroidBridge.setQueue!=='function')return;const playing=typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative();const pos=typeof AndroidBridge.getPositionMs==='function'?AndroidBridge.getPositionMs():0;let currentId=null;try{const cur=JSON.parse(AndroidBridge.getCurrentTrackJson());currentId=cur&&cur.id}catch(_){}const found=currentId==null?-1:_queueTracks.findIndex(t=>String(t.id)===String(currentId));const target=found>=0?found:Math.min(_currentIndex,Math.max(0,_queueTracks.length-1));_currentIndex=target;AndroidBridge.setQueue(nativeQueuePayload());window._nativeQueueSignature=queueSignature();window._lastQueueSent=_queueTracks.length>0;if(_queueTracks.length&&found<0){if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(target);if(preservePlayback&&playing){AndroidBridge.playAt(Math.min(target,_queueTracks.length-1));if(pos>0)AndroidBridge.seekToMs(pos)}}AndroidBridge.saveQueueState();updateTransitionPill();}catch(e){console.error('Queue update failed',e)}}
+function syncQueueNative(preservePlayback=true){try{if(!window.AndroidBridge||typeof AndroidBridge.setQueue!=='function')return;const playing=typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative();let currentId=null;try{const cur=JSON.parse(AndroidBridge.getCurrentTrackJson());currentId=cur&&cur.id}catch(_){}const found=currentId==null?-1:_queueTracks.findIndex(t=>String(t.id)===String(currentId));const target=found>=0?found:Math.min(_currentIndex,Math.max(0,_queueTracks.length-1));_currentIndex=target;AndroidBridge.setQueue(nativeQueuePayload());window._nativeQueueSignature=queueSignature();window._lastQueueSent=_queueTracks.length>0;if(_queueTracks.length&&found<0){if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(target);if(preservePlayback&&playing){// The song that was playing is not in the queue any more.  The
+// song that takes its place is played from its beginning.  The old song
+// is not put back to its start, which is what used to happen here, and
+// which is what made the music jump back to the beginning.
+if(typeof AndroidBridge.playTransport==='function')AndroidBridge.playTransport();}}AndroidBridge.saveQueueState();updateTransitionPill();}catch(e){console.error('Queue update failed',e)}}
 function transitionTrackFingerprint(t){return [String(t?.id??''),t?.analyzedAt||0,t?.bpm||0,t?.key||'',t?.energy||0,t?.overallConf||0,JSON.stringify(t?.analysisConfidence||{}),JSON.stringify(t?.beatGrid||{}),t?.introEnd||0,t?.outroStart||0,t?.dropStart||0,t?.breakdownStart||0,t?.mixStart||0,t?.mixDuration||0,t?.introVocalRisk??null,t?.outroVocalRisk??null,t?.vocalRisk??null,t?.vocalRiskUnassessed?1:0].join('|')}
 function updateTransitionPill(){
   const pill=document.getElementById('transitionPill');
@@ -3260,7 +3388,27 @@ function nativeLibraryRoots(){
   }catch(e){}
   return _libraryRoots||[];
 }
+let _folderOptionsMemo=null;
+/**
+ * Throws the list of folders away.
+ *
+ * <p>The list is worked out once and kept, so that typing in the search
+ * does not work it out again for every letter.  It is thrown away when
+ * the library is read again.
+ */
+function forgetFolderOptions(){_folderOptionsMemo=null}
 function folderOptions(){
+  // The list is kept only while the library it was made from is the same
+  // library.  A new library, or a library that has grown, is a new list.
+  const folders=window._nativeFolders||[];
+  const tracks=window._libTracks||[];
+  const held=_folderOptionsMemo;
+  if(held&&held.folders===folders&&held.tracks===tracks&&held.foldersLength===folders.length&&held.tracksLength===tracks.length)return held.list;
+  const list=computeFolderOptions();
+  _folderOptionsMemo={folders:folders,tracks:tracks,foldersLength:folders.length,tracksLength:tracks.length,list:list};
+  return list;
+}
+function computeFolderOptions(){
   const direct=new Map(),nativePaths=new Set(),trackCounts=new Map();
   for(const row of (window._nativeFolders||[])){
     const path=normaliseFolderPath(row&&row.path);
@@ -3464,6 +3612,17 @@ function renderFolderChoices(){
   if(more){more.style.display=remaining?'inline-flex':'none';more.textContent='Show more folders \u00b7 '+remaining+' remaining';}
   const page=document.getElementById('folderPageSummary');
   if(page)page.textContent=filtered.length?(query?'Showing '+shown.length+' of '+filtered.length+' matching folders':'Showing '+shown.length+' of '+filtered.length+' folders'):'';
+  updateFolderChoiceSummary();
+}
+/**
+ * Says how many folders are switched off.
+ *
+ * <p>This is drawn on its own, so that a switch can be pressed and only
+ * the numbers move.  The lists themselves are left exactly as they are.
+ */
+function updateFolderChoiceSummary(){
+  const summary=document.getElementById('folderSummary');
+  const opts=folderOptions();
   const draft=folderChoiceDraft();
   let musicOff=0,videoOff=0;
   for(const f of opts){
@@ -3485,6 +3644,17 @@ function renderFolderChoices(){
     summary.textContent=opts.length+' folders'+(parts.length?' \u00b7 '+parts.join(', '):' \u00b7 All on');
   }
 }
+/**
+ * A switch in the folder list has been pressed.
+ *
+ * <p>Only the row that was touched and the line that counts the folders
+ * are changed.  The two lists used to be drawn again from scratch, which
+ * threw the tap away, lost the place on the screen and made the settings
+ * feel slow.  The choice is not put into the library until Apply is
+ * pressed.
+ *
+ * @param input the switch that was pressed
+ */
 function updateFolderChoice(input){
   if(!input)return;
   const path=normaliseFolderPath(input.value);
@@ -3494,15 +3664,64 @@ function updateFolderChoice(input){
   choice[kind]=!!input.checked;
   draft.set(path,choice);
   input.closest('.folder-row')?.classList.toggle('is-off',!input.checked);
-  renderFolderChoices();
+  updateFolderChoiceSummary();
+  // The switch that was pressed keeps the focus, so that the keyboard and
+  // the screen reader stay where the person left them.
+  try{input.focus({preventScroll:true})}catch(e){try{input.focus()}catch(_){}}
 }
+/**
+ * The folder search is being typed into.
+ *
+ * <p>The list is drawn at once, so that the person sees the folder they
+ * are looking for while they are still typing.  It is quick, because the
+ * list of folders is worked out once and kept until the library is read
+ * again.
+ *
+ * @param value what has been typed
+ */
 function searchFolderChoices(value){
   window._folderVisibleLimit=100;
+  window._folderSearchText=String(value||'');
   renderFolderChoices();
 }
 function showMoreFolderChoices(){
   window._folderVisibleLimit=(window._folderVisibleLimit||100)+100;
   renderFolderChoices();
+}
+/**
+ * The songs the queue is built from.
+ *
+ * <p>The store of measurements holds the library as it was last read, with
+ * the measurement of every song on it.  When that store is empty - before
+ * the library has been read, or after the app has been cleared - the
+ * library itself is used, so that the queue is never emptied by accident.
+ *
+ * @return the songs to build the queue from
+ */
+function queueSourceTracks(){
+  try{
+    if(window.MixMindDecodeQueue&&typeof window.MixMindDecodeQueue.getStore==='function'){
+      const all=window.MixMindDecodeQueue.getStore().getAll()||[];
+      if(all.length)return all;
+    }
+  }catch(e){}
+  return (window._libTracks||[]);
+}
+/**
+ * Puts the queue in place again, after the screen has been drawn.
+ *
+ * <p>The queue of a large library takes a moment to build.  Doing it after
+ * the screen has been drawn means that the button is answered at once, and
+ * the music is not held up behind it.
+ *
+ * @param source the songs the queue is built from
+ */
+function deferQueueRebuild(source){
+  const run=()=>{try{buildQueueFrom(source)}catch(e){}};
+  if(window.requestAnimationFrame){
+    try{window.requestAnimationFrame(()=>{setTimeout(run,0)});return}catch(e){}
+  }
+  setTimeout(run,0);
 }
 /**
  * Saves the folders the user switched off.
@@ -3563,20 +3782,29 @@ function applyFolderChoices(){
   try{
     if(typeof AndroidBridge!=='undefined'){
       const bridge=AndroidBridge;
+      const batch=typeof bridge.setLibraryRootSelections==='function';
       const kindAware=typeof bridge.setLibraryRootKindSelected==='function';
       const plain=typeof bridge.setLibraryRootSelected==='function';
-      for(const f of options){
-        const choice=choiceOf(f);
-        if(kindAware){
-          bridge.setLibraryRootKindSelected(f.path,'music',choice.music);
-          bridge.setLibraryRootKindSelected(f.path,'video',choice.video);
-        }else if(plain){
-          // The phone does not know about the two kinds yet.  A folder
-          // that is wanted for both kinds is wanted; a folder that is
-          // wanted for one kind only is left to the phone's own rule.
-          const both=choice.music&&choice.video;
-          const neither=!choice.music&&!choice.video;
-          if(both||neither)bridge.setLibraryRootSelected(f.path,both);
+      if(batch){
+        // The whole list is sent in one piece.  Sending it one folder at
+        // a time made the phone write the whole list out again for every
+        // folder in it, which is what made the settings feel slow with a
+        // large library.
+        bridge.setLibraryRootSelections(JSON.stringify(options.map(f=>{const choice=choiceOf(f);return {path:f.path,music:choice.music,video:choice.video}})));
+      }else{
+        for(const f of options){
+          const choice=choiceOf(f);
+          if(kindAware){
+            bridge.setLibraryRootKindSelected(f.path,'music',choice.music);
+            bridge.setLibraryRootKindSelected(f.path,'video',choice.video);
+          }else if(plain){
+            // The phone does not know about the two kinds yet.  A folder
+            // that is wanted for both kinds is wanted; a folder that is
+            // wanted for one kind only is left to the phone's own rule.
+            const both=choice.music&&choice.video;
+            const neither=!choice.music&&!choice.video;
+            if(both||neither)bridge.setLibraryRootSelected(f.path,both);
+          }
         }
       }
     }
@@ -3589,10 +3817,8 @@ function applyFolderChoices(){
   renderFolderChoices();
   const active=document.querySelector('#libraryTabs .tab.active');
   filterLibrary(active?active.dataset.filter:'all');
-  const source=window.MixMindDecodeQueue&&window.MixMindDecodeQueue.getStore
-    ?(window.MixMindDecodeQueue.getStore().getAll()||[])
-    :(window._libTracks||[]);
-  if(source.length)buildQueueFrom(source);
+  const source=queueSourceTracks();
+  if(source.length)deferQueueRebuild(source);
   const musicOffCount=_folderOff.length,videoOffCount=_videoFolderOff.length;
   if(!musicOffCount&&!videoOffCount)toast('All folders on');
   else{
@@ -3611,14 +3837,22 @@ function clearFolderFilter(){
   try{
     if(typeof AndroidBridge!=='undefined'){
       const bridge=AndroidBridge;
+      const batch=typeof bridge.setLibraryRootSelections==='function';
       const kindAware=typeof bridge.setLibraryRootKindSelected==='function';
       const plain=typeof bridge.setLibraryRootSelected==='function';
-      for(const f of folderOptions()){
-        if(kindAware){
-          bridge.setLibraryRootKindSelected(f.path,'music',true);
-          bridge.setLibraryRootKindSelected(f.path,'video',true);
-        }else if(plain){
-          bridge.setLibraryRootSelected(f.path,true);
+      const all=folderOptions();
+      if(batch){
+        // The whole list is sent in one piece, so that the phone writes it
+        // out once and not once for every folder.
+        bridge.setLibraryRootSelections(JSON.stringify(all.map(f=>({path:f.path,music:true,video:true}))));
+      }else{
+        for(const f of all){
+          if(kindAware){
+            bridge.setLibraryRootKindSelected(f.path,'music',true);
+            bridge.setLibraryRootKindSelected(f.path,'video',true);
+          }else if(plain){
+            bridge.setLibraryRootSelected(f.path,true);
+          }
         }
       }
     }
@@ -3631,10 +3865,8 @@ function clearFolderFilter(){
   renderFolderChoices();
   const active=document.querySelector('#libraryTabs .tab.active');
   filterLibrary(active?active.dataset.filter:'all');
-  const source=window.MixMindDecodeQueue&&window.MixMindDecodeQueue.getStore
-    ?(window.MixMindDecodeQueue.getStore().getAll()||[])
-    :(window._libTracks||[]);
-  if(source.length)buildQueueFrom(source);
+  const source=queueSourceTracks();
+  if(source.length)deferQueueRebuild(source);
   toast('All folders on');
 }
 /**
