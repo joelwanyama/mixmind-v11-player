@@ -529,6 +529,10 @@ body.sheet-open .sheet-wash{opacity:1}
 .sheet .q-badge{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#fff}
 .sheet.video-mode .sheet-art-wrap{background:linear-gradient(160deg,var(--e),var(--s))}
 .sheet.video-mode .sheet-art-wrap::after{content:"\25B6";position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:rgba(255,255,255,.5)}
+/* The words that say that the video is getting ready.  The picture of the
+   video is drawn by the phone, so the page cannot tell that a picture has
+   been drawn until the phone says so. */
+.sheet .sheet-video-preparing{flex:0 0 100%;text-align:center;font-size:12px;line-height:1.4;color:var(--m);padding:2px 0 0}
 
 </style>
 <link rel="stylesheet" href="mixmind-player-transformation/ui.css">
@@ -618,7 +622,7 @@ body.sheet-open .sheet-wash{opacity:1}
   <!-- LIBRARY VIEW -->
   <div id="view-library" class="view active">
     <div class="sec">
-      <div class="head"><h2>Li<span class="em">brary</span></h2><div style="display:flex;gap:6px;align-items:center"><span class="badge" id="libraryCount">—</span><button type="button" class="btn btn-g" id="libraryVideosToggle" aria-pressed="false" title="Show videos in the library" onclick="toggleVideosInLibrary()" style="height:28px;padding:0 10px;font-size:12px">▣ Videos</button><button class="btn btn-g" style="height:28px;padding:0 10px;font-size:12px" onclick="handleScan()" id="scanBtn">↺ Scan</button></div></div>
+      <div class="head"><h2>Li<span class="em">brary</span></h2><div style="display:flex;gap:6px;align-items:center"><span class="badge" id="libraryCount">—</span><button type="button" class="btn btn-g" id="libraryVideosOpen" title="Open your videos" onclick="openVideoLibrary()" style="height:28px;padding:0 10px;font-size:12px">Videos ›</button><button type="button" class="btn btn-g" id="libraryVideosToggle" aria-pressed="false" title="Show videos in the library" onclick="toggleVideosInLibrary()" style="height:28px;padding:0 10px;font-size:12px">▣ Videos</button><button class="btn btn-g" style="height:28px;padding:0 10px;font-size:12px" onclick="handleScan()" id="scanBtn">↺ Scan</button></div></div>
       <!-- When the videos cannot be read, it is said here, where the
            videos would be.  A library that could not be read and a phone
            with no videos on it look the same otherwise, and the person is
@@ -653,6 +657,47 @@ body.sheet-open .sheet-wash{opacity:1}
       <section id="groupDetail" class="group-detail" style="display:none"></section>
       <div id="emptyState" class="empty">Your music appears here after a scan.</div>
       <div id="libraryEmptyFiltered" class="empty" style="display:none">No results for this filter • try Tracks or clear search</div>
+    </div>
+  </div>
+
+  <!-- VIDEOS VIEW -->
+  <!-- The videos of the phone are a part of the library of their own.  A
+       recording or a clip is not a song, and it is not found by looking
+       for a song, so it has a place of its own with its own ways of
+       being looked at. -->
+  <div id="view-videos" class="view">
+    <div class="sec">
+      <div class="head">
+        <h2>Vi<span class="em">deos</span></h2>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="badge" id="videoCount">—</span>
+          <button type="button" class="btn btn-g" id="videoViewToggle" aria-pressed="false" title="Show videos in the library" onclick="toggleVideosInLibrary()" style="height:28px;padding:0 10px;font-size:12px">▣ Videos</button>
+          <button class="btn btn-g" style="height:28px;padding:0 10px;font-size:12px" onclick="handleScan()" id="videoScanBtn">↺ Scan</button>
+        </div>
+      </div>
+      <!-- When the videos cannot be read, it is said here, where the
+           videos would be, and there is something to do about it.  A
+           library that could not be read and a phone with no videos on it
+           look the same otherwise, and the person is left thinking that
+           the phone holds no videos at all. -->
+      <div id="videoViewNotice" role="status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--e);font-size:12px;line-height:1.55;color:var(--tx)"></div>
+      <!-- The ways of looking at the videos. -->
+      <div class="tabs-wrap" id="videoTabsWrap" style="display:none">
+        <div class="tabs" id="videoTabs" role="tablist" aria-label="Browse your videos">
+          <button class="tab active" role="tab" data-video-filter="tracks" onclick="filterVideoLibrary('tracks', this)">Tr<span class="em">acks</span></button>
+          <button class="tab" role="tab" data-video-filter="album" onclick="filterVideoLibrary('album', this)">Al<span class="em">bums</span></button>
+          <button class="tab" role="tab" data-video-filter="artist" onclick="filterVideoLibrary('artist', this)">Art<span class="em">ists</span></button>
+          <button class="tab" role="tab" data-video-filter="genre" onclick="filterVideoLibrary('genre', this)">Gen<span class="em">res</span></button>
+          <button class="tab" role="tab" data-video-filter="folder" onclick="filterVideoLibrary('folder', this)">Fol<span class="em">ders</span></button>
+        </div>
+      </div>
+      <div class="lib-bar" id="videoBar" style="justify-content:flex-end">
+        <button class="btn btn-p" onclick="playAllVideos()" style="height:30px;padding:0 12px;font-size:12px">▶ Play all</button>
+        <button class="btn btn-g" onclick="shuffleAllVideos()" style="height:30px;padding:0 12px;font-size:12px">Shuffle</button>
+      </div>
+      <div class="grid" id="videoGrid"></div>
+      <section id="videoGroupDetail" class="group-detail" style="display:none"></section>
+      <div id="videoEmptyState" class="empty">No videos yet. Turn the videos on, then tap Scan.</div>
     </div>
   </div>
 
@@ -752,6 +797,11 @@ body.sheet-open .sheet-wash{opacity:1}
   <div class="sheet-hero" style="padding:16px;display:flex;gap:16px;flex-wrap:wrap">
     <div class="sheet-eyebrow"><span class="sheet-eyebrow-dot" id="sheetStateDot"></span><span id="sheetEyebrow">Now playing</span></div>
     <div class="sheet-art-wrap"><div id="sheetArt" class="art-placeholder large" aria-hidden="true">♫</div><div class="sheet-art-gloss" aria-hidden="true"></div></div>
+    <!-- The words that say that the video is getting ready.  They are put
+         below the picture and not on it, because the picture of the video
+         is drawn by the phone in front of the page, and anything drawn on
+         that place would be hidden by it. -->
+    <div id="sheetVideoPreparing" class="sheet-video-preparing" style="display:none" role="status">Getting the video ready…</div>
     <div class="sheet-info">
       <div><div class="sheet-song-heading"><div style="min-width:0"><div style="font-weight:800;font-size:18px" id="sheetTitle">Nothing playing</div><div style="font-size:12px;color:var(--m)" id="sheetMeta">Choose a track to start</div></div><button type="button" class="ctrl like-ctrl" id="sheetLikeBtn" aria-label="Like song" aria-pressed="false" title="Like song" onclick="toggleCurrentFavorite()">♡</button></div><div id="playbackError" role="status" aria-live="polite" style="display:none;margin-top:7px;padding:8px 10px;border-radius:10px;background:rgba(248,113,113,.12);color:#ffc4c4;font-size:12px;line-height:1.45"></div></div>
       <div class="seek" id="seekWrap">
@@ -1235,7 +1285,18 @@ function toast(msg){ const host=document.createElement('div'); host.className='t
 let pl=false;let _progressTimer=null,_lastPersistAt=0;
 const PLAY_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',PAUSE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/></svg>';
 function setPlayState(playing){const next=!!playing,changed=pl!==next;pl=next;document.querySelectorAll('#playBtn,#sheetPlayBtn').forEach(el=>{el.innerHTML=pl?PAUSE_ICON:PLAY_ICON;el.setAttribute('aria-label',pl?'Pause':'Play');if(changed){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}});const sheet=document.getElementById('playerSheet');if(sheet)sheet.classList.toggle('is-playing',pl);const eyebrow=document.getElementById('sheetEyebrow');if(eyebrow)eyebrow.textContent=pl?'Now playing':'Paused';if(changed)haptic(8);const bars=document.getElementById('miniPlayingBars');if(bars)bars.style.display=pl?'inline-flex':'none';if(typeof updateVibeClock==='function')updateVibeClock();if(typeof _queueTracks!=='undefined'){updateQueueActiveRow();try{renderNowPlaying()}catch(e){}}if(pl){const err=document.getElementById('playbackError');if(err)err.style.display='none'}syncMiniPlayerVisibility()}
-window.onNativePlaybackError=function(message){setPlayState(false);stopProgressPoll();const err=document.getElementById('playbackError');if(err){err.textContent='Playback could not start: '+String(message||'Check that the file is available and try again.');err.style.display='block'}toast('Could not play this track.')}
+window.onNativePlaybackError=function(message){
+  // The player has moved on by itself, so the page is not left saying that
+  // the file that failed is still playing.  The picture of a video is put
+  // away as well, so that a video that could not be opened does not leave
+  // an empty frame on the screen.
+  try{window._nativeVideoState={hasVideo:false,rendered:false,width:0,height:0}}catch(e){}
+  try{window.onNativeVideoState({hasVideo:false,rendered:false,width:0,height:0})}catch(e){}
+  setPlayState(false);stopProgressPoll();
+  const err=document.getElementById('playbackError');
+  if(err){err.textContent='Playback could not start: '+String(message||'Check that the file is available and try again.');err.style.display='block'}
+  toast('Could not play this track.');
+}
 function togglePlay(){
   if(!_queueTracks.length){toast('Choose a track first.');return;}
   // finished: local files via Media3 ExoPlayer
@@ -1286,10 +1347,10 @@ function previewSeek(v){const d=Number(document.getElementById('seekBar')?.datas
 function commitSeek(v){try{const d=Number(document.getElementById('seekBar')?.dataset.duration||0);if(window.AndroidBridge&&d>0)AndroidBridge.seekToMs(Math.round(d*Number(v)/1000))}catch(e){}haptic(10);endSeekSoon()}
 function haptic(ms){try{if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(ms||8)}catch(e){}}
 function stopProgressPoll(){ if(_progressTimer){ clearInterval(_progressTimer); _progressTimer=null; } }
-function previewIncomingTrack(direction,trackOverride){const n=_currentIndex+(direction==='next'?1:-1);let track=trackOverride||_queueTracks[n];if(!track&&_queueTracks.length&&(direction==='prev'||_repeatMode==='ALL'))track=_queueTracks[direction==='next'?0:_queueTracks.length-1];if(!track)return;document.getElementById('trackTransitionPreview')?.remove();const card=document.createElement('div');card.id='trackTransitionPreview';card.className='track-transition-preview '+(direction==='next'?'incoming-next':'incoming-prev');const art=document.createElement('div');art.className='transition-art';if(track.albumArtUri){const img=document.createElement('img');img.src=track.albumArtUri;img.alt='';art.appendChild(img)}else art.textContent='♫';const copy=document.createElement('div');copy.className='transition-copy';const title=document.createElement('strong');title.textContent=track.title||'Untitled';const artist=document.createElement('span');artist.textContent=track.artist||'Unknown artist';copy.append(title,artist);card.append(art,copy);document.getElementById('playerSheet')?.appendChild(card);setTimeout(()=>card.remove(),900)}
+function previewIncomingTrack(direction,trackOverride){const n=_currentIndex+(direction==='next'?1:-1);let track=trackOverride||_queueTracks[n];if(!track&&_queueTracks.length&&(direction==='prev'||_repeatMode==='ALL'))track=_queueTracks[direction==='next'?0:_queueTracks.length-1];if(!track)return;document.getElementById('trackTransitionPreview')?.remove();const card=document.createElement('div');card.id='trackTransitionPreview';card.className='track-transition-preview '+(direction==='next'?'incoming-next':'incoming-prev');const art=document.createElement('div');art.className='transition-art';const previewArt=artFor(track);if(previewArt){const img=document.createElement('img');img.src=previewArt;img.alt='';art.appendChild(img)}else art.textContent='♫';const copy=document.createElement('div');copy.className='transition-copy';const title=document.createElement('strong');title.textContent=track.title||'Untitled';const artist=document.createElement('span');artist.textContent=track.artist||'Unknown artist';copy.append(title,artist);card.append(art,copy);document.getElementById('playerSheet')?.appendChild(card);setTimeout(()=>card.remove(),900)}
 function nextNative(){try{if(!_queueTracks.length){toast('Choose a track first.');return}if(_repeatMode==='OFF'&&_currentIndex>=_queueTracks.length-1){toast('End of queue · turn on Repeat queue to wrap');return}previewIncomingTrack('next');if(window.AndroidBridge&&AndroidBridge.nextTrack){AndroidBridge.nextTrack();if(pl)startProgressPoll()}else toast('Playback is available in the Android app.')}catch(e){toast('Could not skip to the next track.')}}
 function prevNative(){try{previewIncomingTrack('prev');if(window.AndroidBridge&&AndroidBridge.prevTrack)AndroidBridge.prevTrack();else toast('Previous track is available in the Android app.')}catch(e){toast('Could not return to the previous track.')}}
-function playAtIndex(i){const track=_queueTracks[i];if(!track){toast('This track is no longer in the queue.');return}try{if(window.AndroidBridge&&AndroidBridge.playAt){_currentIndex=i;setNowPlayingText(track);const err=document.getElementById('playbackError');if(err)err.style.display='none';setPlayerArtwork(track.albumArtUri||'');updateLikeButtons();if(nativeQueueInSync()){if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(i);AndroidBridge.playAt(i)}else{if(typeof AndroidBridge.playQueueAt==='function')AndroidBridge.playQueueAt(nativeQueuePayload(),i);else{AndroidBridge.setQueue(nativeQueuePayload());AndroidBridge.setQueueCursor(i);AndroidBridge.playAt(i)}window._nativeQueueSignature=queueSignature()}window._lastQueueSent=true;setPlayState(true);startProgressPoll();recordPlayFor(track);scheduleTransitionPill()}else toast('Playback is available in the Android app.')}catch(e){setPlayState(false);onNativePlaybackError(e.message)}}
+function playAtIndex(i){const track=_queueTracks[i];if(!track){toast('This track is no longer in the queue.');return}try{if(window.AndroidBridge&&AndroidBridge.playAt){_currentIndex=i;setNowPlayingText(track);const err=document.getElementById('playbackError');if(err)err.style.display='none';setPlayerArtwork(artFor(track));updateLikeButtons();if(nativeQueueInSync()){if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(i);AndroidBridge.playAt(i)}else{if(typeof AndroidBridge.playQueueAt==='function')AndroidBridge.playQueueAt(nativeQueuePayload(),i);else{AndroidBridge.setQueue(nativeQueuePayload());AndroidBridge.setQueueCursor(i);AndroidBridge.playAt(i)}window._nativeQueueSignature=queueSignature()}window._lastQueueSent=true;setPlayState(true);startProgressPoll();recordPlayFor(track);scheduleTransitionPill()}else toast('Playback is available in the Android app.')}catch(e){setPlayState(false);onNativePlaybackError(e.message)}}
 /**
  * Works out the next transition after the playback has started.
  *
@@ -1342,11 +1403,11 @@ function switchView(v,fromBack=false){
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.nav-links [data-view]').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current')});
-  const map={home:'navHome',library:'navLibrary',playlists:'navPlaylists',liked:'navLiked',mixes:'navMixes'}; const el=document.getElementById(map[v]); if(el){el.classList.add('active');el.setAttribute('aria-current','page');
+  const map={home:'navHome',library:'navLibrary',playlists:'navPlaylists',liked:'navLiked',mixes:'navMixes',videos:'navLibrary'}; const el=document.getElementById(map[v]); if(el){el.classList.add('active');el.setAttribute('aria-current','page');
     // The nav scrolls when there is more in it than fits, so the section that
     // was chosen is brought into view.
     try{const strip=el.parentElement;if(strip&&strip.scrollWidth>strip.clientWidth+2){const left=el.offsetLeft-strip.offsetLeft;const right=left+el.offsetWidth;if(left<strip.scrollLeft)strip.scrollLeft=Math.max(0,left-8);else if(right>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=right-strip.clientWidth+8;}}catch(e){}}
-  if(v==='playlists')renderPlaylists();if(v==='liked')renderLikedView();syncMiniPlayerVisibility();
+  if(v==='playlists')renderPlaylists();if(v==='liked')renderLikedView();if(v==='videos')renderVideoLibrary();syncMiniPlayerVisibility();
   telemetry('view_'+v);
 }
 /**
@@ -1432,19 +1493,22 @@ function toggleVideosInLibrary(force){
   if(on){
     try{if(window.AndroidBridge&&typeof AndroidBridge.requestVideoPermission==='function')AndroidBridge.requestVideoPermission()}catch(e){}
   }
+  try{renderVideoLibrary()}catch(e){}
   try{handleScan()}catch(e){}
 }
 /**
  * Shows the video switch in the state it is really in.
  */
 function syncVideosToggle(){
-  const btn=document.getElementById('libraryVideosToggle');
-  if(!btn)return;
   const on=!!window._includeVideos;
-  btn.classList.toggle('on',on);
-  btn.setAttribute('aria-pressed',on?'true':'false');
-  btn.textContent=on?'▣ Videos on':'▣ Videos';
-  btn.title=on?'Hide videos in the library':'Show videos in the library';
+  for(const id of ['libraryVideosToggle','videoViewToggle']){
+    const btn=document.getElementById(id);
+    if(!btn)continue;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'▣ Videos on':'▣ Videos';
+    btn.title=on?'Hide videos in the library':'Show videos in the library';
+  }
 }
 function handleAndroidBack(){
   const search=document.getElementById('searchPanelBackdrop');
@@ -1453,7 +1517,7 @@ function handleAndroidBack(){
   const openBackdrops=[...document.querySelectorAll('.backdrop.open')];if(openBackdrops.length){const top=openBackdrops[openBackdrops.length-1];if(top.id==='settingsModal')closeSettings();else if(top.id==='saveModal')closeSave();else top.classList.remove('open');return true}
   const detail=document.getElementById('groupDetail');if(detail&&getComputedStyle(detail).display!=='none'){closeGroupDetail();return true}
   if(window._viewHistory?.length){switchView(window._viewHistory.pop(),true);return true}
-  const current=document.querySelector('.view.active')?.id?.replace('view-','');if(current==='library'){switchView('home',true);return true}if(current==='mixes'||current==='playlists'||current==='liked'){switchView('library',true);return true}
+  const current=document.querySelector('.view.active')?.id?.replace('view-','');if(current==='library'){switchView('home',true);return true}if(current==='mixes'||current==='playlists'||current==='liked'||current==='videos'){switchView('library',true);return true}
   return false;
 }
 /* SEARCH - one compact panel over the page */
@@ -1824,9 +1888,11 @@ function renderGrouped(tracks, mode){
   grid.dataset.songListKey='';grid.dataset.likedKey='';
   const more=entries.length>shown.length?`<button class="btn btn-g mm-show-more" style="grid-column:1/-1;width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLibrary()">Show more · ${entries.length-shown.length} remaining</button>`:'';
   // The videos are a group of their own, in every way of grouping.  They
-  // are drawn first, so that they are where the thumb expects them.
+  // are drawn first, so that they are where the thumb expects them.  The
+  // row leads to the place where the videos are, which has its own ways
+  // of being looked at.
   const videoGroup=split.videos.length
-    ? `<div class="row mm-video-group" role="button" tabindex="0" onclick="openGroupDetail('video','')" style="grid-column:1/-1;margin-bottom:8px"><div class="row-art">\u{1F3AC}</div><div style="flex:1;min-width:0"><div class="title">Videos</div><div class="meta">${split.videos.length} ${split.videos.length===1?'video':'videos'}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">\u203A</span></div>`
+    ? `<div class="row mm-video-group" role="button" tabindex="0" onclick="openVideoLibrary()" style="grid-column:1/-1;margin-bottom:8px"><div class="row-art">\u{1F3AC}</div><div style="flex:1;min-width:0"><div class="title">Videos</div><div class="meta">${split.videos.length} ${split.videos.length===1?'video':'videos'}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">\u203A</span></div>`
     : '';
   if(mode==='album'){
     // The albums are a wall of covers, the way the reference shows them.
@@ -1843,6 +1909,239 @@ function renderGrouped(tracks, mode){
 function tracksForGroup(mode,name){const store=(window._libTracks||window._visibleLibraryTracks||[]).filter(matchesFolderFilter).filter(matchesDurationFilter);if(mode==='video')return store.filter(t=>!!t.isVideo);if(mode==='album')return store.filter(t=>(t.album||'Unknown')===name);if(mode==='artist')return store.filter(t=>(t.artist||'Unknown')===name);if(mode==='genre')return store.filter(t=>(t.genre||'Unknown')===name);if(mode==='folder')return store.filter(t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')===name);return store;}
 function openGroupDetail(mode,encoded){const name=decodeURIComponent(encoded),list=tracksForGroup(mode,name);if(!list.length)return;window._visibleLibraryTracks=list;const section=document.getElementById('groupDetail'),grid=document.getElementById('libraryGrid');grid.style.display='none';document.getElementById('libraryTabsWrap').style.display='none';document.querySelector('.lib-bar').style.display='none';document.getElementById('libraryEmptyFiltered').style.display='none';section.style.display='block';const t=list[0],art=firstArt(list);section.innerHTML=`<button class=\"btn btn-g\" onclick=\"closeGroupDetail()\">‹ Back to library</button><div class=\"detail-head\" style=\"margin-top:16px\">${art?`<img class=\"detail-art\" src=\"${escHtml(art)}\" alt=\"\">`:`<div class=\"detail-art\" style=\"display:grid;place-items:center;font-size:24px\">♫</div>`}<div><h3>${escHtml(mode==='video'?'Videos':(mode==='folder'?getFolderName(name):name))}</h3><div class=\"meta\">${list.length} ${list.length===1?(mode==='video'?'video':'track'):(mode==='video'?'videos':'tracks')}${mode==='folder'?` · ${escHtml(name)}`:''}</div></div></div><div class=\"actions\"><button class=\"btn btn-p\" onclick=\"playGroupNow()\">▶ Play</button><button class=\"btn btn-g\" onclick=\"shuffleGroupNow()\">Shuffle</button></div><div id=\"detailTracks\" class=\"track-list\"></div>`;document.getElementById('detailTracks').innerHTML=list.map((tr,i)=>`<div class=\"track-row\">${artFor(tr)?`<img class=\"art\" src=\"${escHtml(artFor(tr))}\" alt=\"\" onerror=\"this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'♫'}))\">`:`<div class=\"art-placeholder\">♫</div>`}<div class=\"track-copy\" onclick=\"playDetailTrack(${i})\"><div class=\"track-title\">${escHtml(tr.title||'Untitled')}</div><div class=\"track-artist\">${escHtml(tr.artist||'Unknown')}</div></div><button class=\"more\" aria-label=\"More actions\" onclick=\"openTrackMenu(${i})\">⋮</button></div>`).join('');window._detailMode=mode;window._detailName=name;}
 function closeGroupDetail(){document.getElementById('groupDetail').style.display='none';document.getElementById('libraryGrid').style.display='';document.getElementById('libraryTabsWrap').style.display='';document.querySelector('.lib-bar').style.display='';filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
+
+/* THE VIDEOS OF THE PHONE, IN A PLACE OF THEIR OWN */
+/**
+ * The videos of the phone, kept apart from the songs.
+ *
+ * <p>A recording or a clip is not a song.  It is not found by looking for
+ * a song, and it does not belong to an album of songs.  The videos are
+ * therefore kept in a list of their own, and the list is drawn in a
+ * place of its own.
+ *
+ * @return the videos that are in the library now
+ */
+function videoTracks(){
+  const store=(window._libTracks||[]).filter(t=>!!t&&t.isVideo);
+  return store.filter(matchesFolderFilter);
+}
+/**
+ * Opens the place where the videos are.
+ *
+ * <p>The videos are a part of the library of their own, and they are
+ * found from the library rather than from the row of places at the top,
+ * which is already full.
+ */
+function openVideoLibrary(){
+  try{switchView('videos')}catch(e){}
+  renderVideoLibrary();
+}
+/**
+ * The way of looking at the videos that is being used now.
+ *
+ * @return tracks, album, artist, genre or folder
+ */
+function videoLibraryMode(){return window._videoLibraryMode||'tracks'}
+/**
+ * Chooses the way of looking at the videos, and draws them again.
+ *
+ * @param mode tracks, album, artist, genre or folder
+ * @param el the button that was pressed
+ */
+function filterVideoLibrary(mode,el){
+  window._videoLibraryMode=mode||'tracks';
+  if(el&&el.parentElement){
+    [...el.parentElement.children].forEach(b=>{if(b.tagName==='BUTTON')b.classList.toggle('active',b===el)});
+  }
+  renderVideoLibrary();
+}
+/**
+ * The row of a video in the list of the videos.
+ *
+ * @param tr the video
+ * @param i where the video is in the list
+ * @return the row, as text
+ */
+function videoRowHtml(tr,i){
+  const title=escHtml(tr.title||'Untitled'),artist=escHtml(tr.artist||'Unknown'),art=artFor(tr);
+  const album=tr.album?escHtml(tr.album):'';
+  const dur=fmtDur(tr.duration||((tr.durationSec||0)*1000));
+  const folder=getFolderName(String(tr.path||'').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/'));
+  const meta=artist+(album?' · '+album:'')+(folder&&folder!=='Unknown'?' · '+escHtml(folder):'');
+  return '<div class="track-row">'+(art?'<img class="art" loading="lazy" src="'+escHtml(art)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'art-placeholder\',textContent:\'\\u25a4\'}))" alt="">':'<div class="art-placeholder">\u25a4</div>')+'<div class="track-copy q-copy" onclick="playVideoFromLibrary('+i+')"><div class="track-title q-title">'+title+'</div><div class="track-artist q-artist">'+meta+'</div></div><span class="q-badge">Video</span>'+(dur!=='\u2014'?'<span class="q-dur">'+dur+'</span>':'')+'<button class="more" aria-label="More actions for '+title+'" onclick="openVideoMenu('+i+')">\u22ee</button></div>';
+}
+/**
+ * Plays a video from the list of the videos.
+ *
+ * @param i where the video is in the list
+ */
+function playVideoFromLibrary(i){
+  const list=window._visibleVideoTracks||[],selected=list[i];
+  if(!selected){toast('This video is no longer in the list.');return}
+  try{
+    buildQueueFrom(list,false,true);
+    const idx=_queueTracks.findIndex(t=>String(t.id)===String(selected.id));
+    playAtIndex(Math.max(0,idx));
+  }catch(e){
+    onNativePlaybackError(e&&e.message?e.message:'The video could not be started.');
+  }
+}
+/**
+ * The menu of a video.
+ *
+ * @param i where the video is in the list
+ */
+function openVideoMenu(i){
+  const list=window._visibleVideoTracks||[],tr=list[i];
+  if(!tr)return;
+  try{openTrackMenu(i,list)}catch(e){}
+}
+/**
+ * Plays every video of the phone.
+ */
+function playAllVideos(){
+  const list=videoTracks();
+  if(!list.length){toast('There are no videos on this phone yet.');return}
+  try{buildQueueFrom(list,false,true);playAtIndex(0)}catch(e){onNativePlaybackError(e&&e.message?e.message:'The videos could not be started.')}
+}
+/**
+ * Plays the videos of the phone in a random order.
+ */
+function shuffleAllVideos(){
+  const list=videoTracks();
+  if(!list.length){toast('There are no videos on this phone yet.');return}
+  try{setQueueModeSilent('SHUFFLE');buildQueueFrom(list,false,true);playAtIndex(0)}catch(e){onNativePlaybackError(e&&e.message?e.message:'The videos could not be started.')}
+}
+/**
+ * Draws the videos of the phone.
+ *
+ * <p>The videos are drawn the way the songs are drawn: as a list of the
+ * videos themselves, or as the albums, artists, genres and folders they
+ * sit in.  A video that has no picture of its own is shown with a mark
+ * that says that it is a video.
+ */
+function renderVideoLibrary(){
+  const grid=document.getElementById('videoGrid');
+  if(!grid)return;
+  const videos=videoTracks();
+  const mode=videoLibraryMode();
+  const count=document.getElementById('videoCount');
+  if(count)count.textContent=String(videos.length);
+  const empty=document.getElementById('videoEmptyState');
+  const on=!!window._includeVideos;
+  if(empty){
+    if(videos.length){empty.style.display='none'}
+    else{
+      empty.textContent=on
+        ? 'No videos yet. Tap Scan to look again.'
+        : 'The videos are turned off. Turn them on, then tap Scan.';
+      empty.style.display='block';
+    }
+  }
+  // The ways of looking at the videos are only worth showing when there
+  // are videos to look at.
+  const tabs=document.getElementById('videoTabsWrap');
+  if(tabs)tabs.style.display=videos.length?'':'none';
+  const bar=document.getElementById('videoBar');
+  if(bar)bar.style.display=videos.length?'flex':'none';
+  if(!videos.length){grid.innerHTML='';grid.dataset.groupKey='';return}
+  if(mode==='tracks'){
+    grid.className='track-list';
+    grid.dataset.groupKey='';grid.dataset.likedKey='';
+    window._visibleVideoTracks=videos;
+    const limit=Math.max(100,Number(window._visibleLibraryLimit)||100);
+    const shown=videos.slice(0,limit);
+    drawSongList(grid,shown,videoRowHtml,videos.length>shown.length?'Show more \u00b7 '+(videos.length-shown.length)+' remaining':'showMoreLibrary');
+    return;
+  }
+  window._visibleVideoTracks=videos;
+  let groups;
+  if(mode==='album')groups=groupBy(videos,t=>t.album||'Unknown');
+  else if(mode==='artist')groups=groupBy(videos,t=>t.artist||'Unknown');
+  else if(mode==='genre')groups=groupBy(videos,t=>t.genre||'Unknown');
+  else groups=groupBy(videos,t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')||'Unknown');
+  const entries=[...groups.entries()].sort((a,b)=>MM_LIBRARY_COLLATOR.compare(mode==='folder'?getFolderName(a[0]):a[0],mode==='folder'?getFolderName(b[0]):b[0]));
+  const limit=Math.max(100,Number(window._visibleLibraryLimit)||100),shown=entries.slice(0,limit);
+  const groupKey='v:'+mode+'|'+limit+'|'+entries.map(e=>e[0]+':'+e[1].length).join('~');
+  if(grid.dataset.groupKey===groupKey)return;
+  grid.dataset.groupKey=groupKey;
+  grid.dataset.songListKey='';grid.dataset.likedKey='';
+  const more=entries.length>shown.length?`<button class="btn btn-g mm-show-more" style="grid-column:1/-1;width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLibrary()">Show more \u00b7 ${entries.length-shown.length} remaining</button>`:'';
+  if(mode==='album'){
+    grid.className='grid';
+    grid.innerHTML=shown.map(([name,list])=>{const t=list[0],art=firstArt(list);return `<div class="album-card" role="button" tabindex="0" onclick="openVideoGroupDetail('${mode}','${encAttr(name)}')"><div class="album-art">${art?`<img loading="lazy" src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='\u25a4'">`:'<span class="album-fallback">\u25a4</span>'}</div><div class="title">${escHtml(name)}</div><div class="meta">${escHtml(t.artist||'Unknown')} \u00b7 ${list.length} ${list.length===1?'video':'videos'}</div></div>`}).join('')+more;
+    return;
+  }
+  grid.className='group-list';
+  grid.innerHTML=shown.map(([key,list])=>{const name=mode==='folder'?getFolderName(key):key;const first=list[0]||{};const art=mode==='folder'?'':firstArt(list);const albumSet=mode==='artist'?new Set(list.map(t=>t.album||'Unknown')):null;const sub=mode==='folder'?key:(mode==='artist'?`${albumSet.size} ${albumSet.size===1?'album':'albums'} \u00b7 ${list.length} ${list.length===1?'video':'videos'}`:`${list.length} ${list.length===1?'video':'videos'}`);const artClass=mode==='folder'?' folder':(mode==='artist'?' round':'');const artBody=mode==='folder'?'\u{1F4C1}':(art?`<img src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='\u25a4'">`:'\u25a4');return `<div class="row" role="button" tabindex="0" onclick="openVideoGroupDetail('${mode}','${encAttr(key)}')"><div class="row-art${artClass}">${artBody}</div><div style="flex:1;min-width:0"><div class="title">${escHtml(name)}</div><div class="${mode==='folder'?'folder-path':'meta'}">${escHtml(sub)}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">\u203a</span></div>`}).join('')+more;
+}
+/**
+ * Opens the videos of one album, artist, genre or folder.
+ *
+ * @param mode album, artist, genre or folder
+ * @param encoded the name of the group, as it was put in the address
+ */
+function openVideoGroupDetail(mode,encoded){
+  const name=decodeURIComponent(encoded);
+  const list=videoTracks().filter(t=>{
+    if(mode==='album')return (t.album||'Unknown')===name;
+    if(mode==='artist')return (t.artist||'Unknown')===name;
+    if(mode==='genre')return (t.genre||'Unknown')===name;
+    return String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')===name;
+  });
+  if(!list.length)return;
+  window._visibleVideoTracks=list;
+  const section=document.getElementById('videoGroupDetail');
+  const grid=document.getElementById('videoGrid');
+  if(grid)grid.style.display='none';
+  const tabs=document.getElementById('videoTabsWrap');if(tabs)tabs.style.display='none';
+  const bar=document.getElementById('videoBar');if(bar)bar.style.display='none';
+  const empty=document.getElementById('videoEmptyState');if(empty)empty.style.display='none';
+  if(!section)return;
+  section.style.display='block';
+  const art=firstArt(list);
+  section.innerHTML=`<button class=\"btn btn-g\" onclick=\"closeVideoGroupDetail()\">\u2039 Back to videos</button><div class=\"detail-head\" style=\"margin-top:16px\">${art?`<img class=\"detail-art\" src=\"${escHtml(art)}\" alt=\"\">`:`<div class=\"detail-art\" style=\"display:grid;place-items:center;font-size:24px\">\u25a4</div>`}<div><h3>${escHtml(mode==='folder'?getFolderName(name):name)}</h3><div class=\"meta\">${list.length} ${list.length===1?'video':'videos'}</div></div></div><div class=\"actions\"><button class=\"btn btn-p\" onclick=\"playVideoGroupNow()\">\u25b6 Play</button><button class=\"btn btn-g\" onclick=\"shuffleVideoGroupNow()\">Shuffle</button></div><div id=\"videoDetailTracks\" class=\"track-list\"></div>`;
+  const holder=document.getElementById('videoDetailTracks');
+  if(holder)holder.innerHTML=list.map((tr,i)=>`<div class="track-row">${artFor(tr)?`<img class="art" src="${escHtml(artFor(tr))}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'\u25a4'}))">`:`<div class="art-placeholder">\u25a4</div>`}<div class="track-copy" onclick="playVideoDetailTrack(${i})"><div class="track-title">${escHtml(tr.title||'Untitled')}</div><div class="track-artist">${escHtml(tr.artist||'Unknown')}</div></div><button class="more" aria-label="More actions" onclick="openVideoMenu(${i})">\u22ee</button></div>`).join('');
+}
+/**
+ * Closes the group of videos that is open, and goes back to the videos.
+ */
+function closeVideoGroupDetail(){
+  const section=document.getElementById('videoGroupDetail');
+  if(section){section.style.display='none';section.innerHTML=''}
+  renderVideoLibrary();
+}
+/**
+ * Plays every video of the group that is open.
+ */
+function playVideoGroupNow(){
+  const list=window._visibleVideoTracks||[];
+  if(!list.length)return;
+  try{buildQueueFrom(list,false,true);playAtIndex(0)}catch(e){onNativePlaybackError(e&&e.message?e.message:'The videos could not be started.')}
+}
+/**
+ * Plays the videos of the group that is open in a random order.
+ */
+function shuffleVideoGroupNow(){
+  const list=window._visibleVideoTracks||[];
+  if(!list.length)return;
+  try{setQueueModeSilent('SHUFFLE');buildQueueFrom(list,false,true);playAtIndex(0)}catch(e){onNativePlaybackError(e&&e.message?e.message:'The videos could not be started.')}
+}
+/**
+ * Plays one video of the group that is open.
+ *
+ * @param i where the video is in the group
+ */
+function playVideoDetailTrack(i){
+  const list=window._visibleVideoTracks||[],selected=list[i];
+  if(!selected)return;
+  try{
+    buildQueueFrom(list,false,true);
+    const idx=_queueTracks.findIndex(t=>String(t.id)===String(selected.id));
+    playAtIndex(Math.max(0,idx));
+  }catch(e){onNativePlaybackError(e&&e.message?e.message:'The video could not be started.')}
+}
 function playGroupNow(){const list=tracksForGroup(window._detailMode,window._detailName);buildQueueFrom(list,false,true);playAtIndex(0);}
 function shuffleGroupNow(){const list=tracksForGroup(window._detailMode,window._detailName);if(!list.length)return;setQueueModeSilent('SHUFFLE');buildQueueFrom(list,false,true);playAtIndex(0);}
 function playDetailTrack(i){const list=tracksForGroup(window._detailMode,window._detailName),selected=list[i];if(!selected)return;buildQueueFrom(list,false,true);const idx=_queueTracks.findIndex(t=>String(t.id)===String(selected.id));playAtIndex(Math.max(0,idx));}
@@ -2165,7 +2464,7 @@ function renderLikedView(){
 }
 function showMoreLiked(){window._likedLimit=(window._likedLimit||100)+100;renderLikedView()}
 function syncMiniPlayerVisibility(){const mini=document.getElementById('miniPlayer');if(!mini)return;mini.hidden=false;mini.style.display='flex';mini.classList.toggle('is-playing',!!pl);const title=document.getElementById('miniTitle')?.textContent||'Nothing playing';mini.setAttribute('aria-label',(pl?'Playing':'Paused')+': '+title+'. Tap to expand; swipe left or right to skip tracks.')}
-function openTrackMenu(i){_trackMenuIndex=i;const t=(window._visibleLibraryTracks||window._libTracks||[])[i];if(!t)return;document.getElementById('trackActionTitle').textContent=t.title||'Track';const fav=isFavorite(t);const actions=[['Play next',()=>{const q=[..._queueTracks];q.splice(Math.min(_currentIndex+1,q.length),0,t);_queueTracks=q;const o=[..._queueOrder];o.splice(Math.min(_currentIndex+1,o.length),0,t);_queueOrder=o;renderQueue();syncQueueNative();closeTrackMenu()}],['Add to queue',()=>{_queueTracks.push(t);_queueOrder.push(t);renderQueue();syncQueueNative();closeTrackMenu()}],[fav?'Remove from Liked':'Add to Liked',()=>{toggleFavorite(t);closeTrackMenu()}],['Add to playlist',()=>showPlaylistPicker(t)]];if(t.album)actions.push(['Go to album',()=>{closeTrackMenu();openGroupDetail('album',encAttr(t.album))}]);if(t.artist)actions.push(['Go to artist',()=>{closeTrackMenu();openGroupDetail('artist',encAttr(t.artist))}]);if(t.isVideo)actions.push(['Turn the sound into a song',()=>{closeTrackMenu();convertVideoToAudio(t)}]);
+function openTrackMenu(i,list){_trackMenuIndex=i;const t=(list||window._visibleLibraryTracks||window._libTracks||[])[i];if(!t)return;document.getElementById('trackActionTitle').textContent=t.title||'Track';const fav=isFavorite(t);const actions=[['Play next',()=>{const q=[..._queueTracks];q.splice(Math.min(_currentIndex+1,q.length),0,t);_queueTracks=q;const o=[..._queueOrder];o.splice(Math.min(_currentIndex+1,o.length),0,t);_queueOrder=o;renderQueue();syncQueueNative();closeTrackMenu()}],['Add to queue',()=>{_queueTracks.push(t);_queueOrder.push(t);renderQueue();syncQueueNative();closeTrackMenu()}],[fav?'Remove from Liked':'Add to Liked',()=>{toggleFavorite(t);closeTrackMenu()}],['Add to playlist',()=>showPlaylistPicker(t)]];if(t.album)actions.push(['Go to album',()=>{closeTrackMenu();openGroupDetail('album',encAttr(t.album))}]);if(t.artist)actions.push(['Go to artist',()=>{closeTrackMenu();openGroupDetail('artist',encAttr(t.artist))}]);if(t.isVideo)actions.push(['Turn the sound into a song',()=>{closeTrackMenu();convertVideoToAudio(t)}]);
   actions.push(['Set tempo',()=>{closeTrackMenu();openTagEditor(t,'bpm')}]);actions.push(['Set key',()=>{closeTrackMenu();openTagEditor(t,'key')}]);actions.push(['Track details',()=>{showTrackDetails(t)}]);document.getElementById('trackActionButtons').innerHTML=actions.map((a,n)=>`<button class="btn btn-g" onclick="runTrackAction(${n})">${escHtml(a[0])}</button>`).join('');window._trackActions=actions.map(a=>a[1]);document.getElementById('trackActionModal').classList.add('open')}
 function showTrackDetails(t){const conf=Math.round((Number(t.overallConf)||0)*100),analysis=t.analysisComplete?`MixMind local analysis: ${t.bpm?Math.round(t.bpm)+' BPM':'tempo unmeasured'}${t.key?' · '+escHtml(t.key):''} · confidence ${conf}%${t.vocalRiskUnassessed?' · vocal risk unassessed':''}`:'MixMind analysis pending · transition risk is unassessed';document.getElementById('trackActionTitle').textContent=t.title||'Track details';document.getElementById('trackActionButtons').innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--m);padding:4px 0 12px">${escHtml(t.artist||'Unknown artist')}<br>${escHtml(t.album||'Unknown album')}<br>${fmtDur(t.duration||0)}${t.genre?`<br>${escHtml(t.genre)}`:''}${t.path?`<br><span style="font-size:12px">In ${escHtml(getFolder(t.path))}</span>`:''}<br><span style="font-size:12px">${analysis}</span></div>`;window._trackActions=[];document.getElementById('trackActionModal').classList.add('open')}
 function runTrackAction(n){window._trackActions?.[n]?.()}function closeTrackMenu(){document.getElementById('trackActionModal').classList.remove('open')}
@@ -2609,6 +2908,9 @@ function finishScan(tracks){
   renderMostPlayed();
   renderMixes();
   renderFolderChoices();
+  // The videos are drawn again, because the library that has just come in
+  // may hold videos that were not there before.
+  try{renderVideoLibrary()}catch(e){}
   // The library is on the screen, so the app has finished opening.
   hideLaunch();
 }
@@ -2627,6 +2929,7 @@ function showScanProgress(tracks){
       _scanDrawTimer=0;
       try{renderLibrary(tracks.slice(),true);}catch(e){}
       try{if(window.MixMindDecodeQueue){MixMindDecodeQueue.seedFromTracks(tracks.slice());MixMindDecodeQueue.start();}}catch(e){}
+      try{renderVideoLibrary();}catch(e){}
       hideLaunch();
     },120);
   }catch(e){}
@@ -2724,9 +3027,14 @@ function applyVideoScanStatus(){
   const why=String(window._lastVideoError||'');
   const notice=document.getElementById('libraryVideoNotice');
   const btn=document.getElementById('libraryVideosToggle');
+  const videoNotice=document.getElementById('videoViewNotice');
+  const viewToggle=document.getElementById('videoViewToggle');
   if(!why){
     if(notice){notice.style.display='none';notice.textContent='';}
+    if(videoNotice){videoNotice.style.display='none';videoNotice.textContent='';}
     if(btn){btn.style.borderColor='';btn.style.color='';}
+    if(viewToggle){viewToggle.style.borderColor='';viewToggle.style.color='';}
+    renderVideoLibrary();
     return;
   }
   const on=!!window._includeVideos;
@@ -2736,7 +3044,16 @@ function applyVideoScanStatus(){
         : 'MixMind cannot read your videos yet. Turn on the Videos switch above, then allow Photos and videos in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.')
     : 'Your videos could not be read. Tap Scan to try again.';
   if(notice){notice.style.display='block';notice.textContent=said;}
+  // The place where the videos are says the same thing, and offers the
+  // things that can be done about it.  A person who has come to the
+  // videos is told why they are not there, and is given the way to make
+  // them come.
+  if(videoNotice){
+    videoNotice.style.display='block';
+    videoNotice.innerHTML=videoGuidanceHtml(why,on);
+  }
   if(btn){btn.style.borderColor='var(--danger)';btn.style.color='var(--danger)';}
+  if(viewToggle){viewToggle.style.borderColor='var(--danger)';viewToggle.style.color='var(--danger)';}
   setScanStatus(said);
   // The phone has to be asked for the permission to read the videos.  The
   // question is put from here as well, so that it is put even when the
@@ -2744,6 +3061,56 @@ function applyVideoScanStatus(){
   if(why==='permission'&&on){
     try{if(window.AndroidBridge&&typeof AndroidBridge.requestVideoPermission==='function')AndroidBridge.requestVideoPermission()}catch(e){}
   }
+  renderVideoLibrary();
+}
+/**
+ * What to say, and what to offer, when the videos cannot be read.
+ *
+ * <p>Saying that the videos cannot be read is only half of it.  The
+ * person is also given the things that can be done about it: the
+ * permission can be asked for again, the settings of the app can be
+ * opened, and the phone can be asked to look again.  Without them the
+ * only way out is to find the settings by hand.
+ *
+ * @param why why the videos could not be read
+ * @param on whether the videos are wanted at all
+ * @return the words and the buttons, as text
+ */
+function videoGuidanceHtml(why,on){
+  const said=why==='permission'
+    ? (on
+        ? 'MixMind cannot read your videos yet. On Android 13 and later the videos have a permission of their own.'
+        : 'The videos are turned off. Turn them on and MixMind will ask the phone for permission to read them.')
+    : 'Your videos could not be read. The phone may have been busy, or a file may be in a place MixMind cannot see.';
+  const buttons=[];
+  if(why==='permission'&&on){
+    buttons.push('<button class="btn btn-p" onclick="askForVideoPermission()">Allow videos</button>');
+    buttons.push('<button class="btn btn-g" onclick="openAppSettings()">Open settings</button>');
+  }
+  if(!on){
+    buttons.push('<button class="btn btn-p" onclick="toggleVideosInLibrary(true)">Turn the videos on</button>');
+  }
+  buttons.push('<button class="btn btn-g" onclick="handleScan()">Look again</button>');
+  return '<div style="font-weight:700;margin-bottom:6px">The videos are not here yet</div>'
+    +'<div>'+escHtml(said)+'</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">'+buttons.join('')+'</div>';
+}
+/**
+ * Asks the phone for the permission to read the videos, again.
+ */
+function askForVideoPermission(){
+  try{if(window.AndroidBridge&&typeof AndroidBridge.requestVideoPermission==='function')AndroidBridge.requestVideoPermission()}catch(e){}
+  toast('MixMind is asking the phone for permission to read your videos.');
+}
+/**
+ * Opens the settings of the app, where the permission to read the videos
+ * can be given.
+ */
+function openAppSettings(){
+  try{
+    if(window.AndroidBridge&&typeof AndroidBridge.openAppSettings==='function'){window.AndroidBridge.openAppSettings();return}
+  }catch(e){}
+  toast('Open Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions to allow your videos.');
 }
 /**
  * The answer to the question about reading the videos.
@@ -3330,7 +3697,7 @@ function removeFromQueue(i){_queueTracks.splice(i,1);renderQueue();syncQueueNati
 function clearPlayerForEmptyQueue(){_currentIndex=0;setPlayState(false);stopProgressPoll();setPlayerArtwork('');for(const id of ['miniTitle','sheetTitle']){const el=document.getElementById(id);if(el)el.textContent='Nothing playing'}for(const id of ['miniArtist','sheetMeta']){const el=document.getElementById(id);if(el)el.textContent=''}const sub=document.getElementById('miniSub');if(sub)sub.textContent='Choose music from your library';const prog=document.getElementById('miniProgress');if(prog)prog.style.width='0%';try{if(window.AndroidBridge){AndroidBridge.pauseTransport?.();AndroidBridge.abandonAudioFocus?.();AndroidBridge.stopForeground?.();AndroidBridge.setPlaybackState?.('PAUSED')}}catch(e){}}
 function clearQueue(){_queueTracks=[];_currentIndex=0;_activeVibePhases=[];_vibeStartedAt=0;_vibePausedAt=0;clearInterval(_vibeClockTimer);_vibeClockTimer=null;renderQueue();syncQueueNative(false);clearPlayerForEmptyQueue();const status=document.getElementById('vibeStatus');if(status)status.textContent='Queue cleared.'}
 function shuffleRest(){ if(_queueTracks.length<2) return; const cur=_queueTracks[_currentIndex]||_queueTracks[0]; const rest=_queueTracks.filter((_,i)=>i!==_currentIndex); for(let i=rest.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [rest[i],rest[j]]=[rest[j],rest[i]]; } _queueTracks=[cur,...rest];_currentIndex=0; renderQueue(); syncQueueNative(); telemetry('shuffle_rest'); }
-function nativeQueuePayload(){return JSON.stringify(_queueTracks.map(t=>({id:t.id,title:t.title,artist:t.artist,album:t.album||'',path:t.path||'',contentUri:t.contentUri||'',albumArtUri:t.albumArtUri||'',duration:t.duration||t.durationSec*1000||0,durationSec:t.durationSec||t.duration/1000,bpm:t.bpm,key:t.key,isVideo:!!t.isVideo})))}
+function nativeQueuePayload(){return JSON.stringify(_queueTracks.map(t=>({id:t.id,title:t.title,artist:t.artist,album:t.album||'',path:t.path||'',contentUri:t.contentUri||'',albumArtUri:t.albumArtUri||t.artUri||'',duration:t.duration||t.durationSec*1000||0,durationSec:t.durationSec||t.duration/1000,bpm:t.bpm,key:t.key,isVideo:!!t.isVideo})))}
 /**
  * A short mark of the queue as it stands.
  *
@@ -4992,9 +5359,20 @@ function tellPhoneWhereToShowTheVideo(hasVideo){
 window.onNativeVideoState=function(state){
   const sheet=document.getElementById('playerSheet');
   const hasVideo=!!(state&&state.hasVideo);
+  // The phone says whether a picture of the video has been drawn.  Until
+  // one has, the page says that the video is getting ready, so that an
+  // empty frame is not taken for a broken video.
+  const rendered=!!(state&&state.rendered);
+  const width=Number(state&&state.width)||0;
+  const height=Number(state&&state.height)||0;
+  window._nativeVideoState={hasVideo:hasVideo,rendered:rendered,width:width,height:height};
   if(sheet)sheet.classList.toggle('video-mode',hasVideo);
+  const preparing=document.getElementById('sheetVideoPreparing');
+  if(preparing){
+    preparing.style.display=(hasVideo&&!rendered)?'block':'none';
+  }
   const eyebrow=document.getElementById('sheetEyebrow');
-  if(eyebrow&&hasVideo)eyebrow.textContent='Now playing · video';
+  if(eyebrow&&hasVideo)eyebrow.textContent=rendered?'Now playing · video':'Getting the video ready…';
   tellPhoneWhereToShowTheVideo(hasVideo);
   document.querySelectorAll('#queueList .row[data-queue-index],#sheetQueue .row[data-queue-index]').forEach(row=>{
     const idx=Number(row.getAttribute('data-queue-index'));
