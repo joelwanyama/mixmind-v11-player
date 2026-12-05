@@ -619,6 +619,11 @@ body.sheet-open .sheet-wash{opacity:1}
   <div id="view-library" class="view active">
     <div class="sec">
       <div class="head"><h2>Li<span class="em">brary</span></h2><div style="display:flex;gap:6px;align-items:center"><span class="badge" id="libraryCount">—</span><button type="button" class="btn btn-g" id="libraryVideosToggle" aria-pressed="false" title="Show videos in the library" onclick="toggleVideosInLibrary()" style="height:28px;padding:0 10px;font-size:12px">▣ Videos</button><button class="btn btn-g" style="height:28px;padding:0 10px;font-size:12px" onclick="handleScan()" id="scanBtn">↺ Scan</button></div></div>
+      <!-- When the videos cannot be read, it is said here, where the
+           videos would be.  A library that could not be read and a phone
+           with no videos on it look the same otherwise, and the person is
+           left thinking that the phone holds no videos at all. -->
+      <div id="libraryVideoNotice" role="status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--b);background:var(--e);font-size:12px;line-height:1.55;color:var(--tx)"></div>
       <!-- The way into the library.  It is always here.  Nothing a person
            needs is hidden behind a button, and nothing has to be scrolled
            past to reach the songs, the albums or the artists. -->
@@ -857,17 +862,20 @@ body.sheet-open .sheet-wash{opacity:1}
           <input id="folderSearch" type="search" aria-label="Search folders" placeholder="Search folders…" oninput="searchFolderChoices(this.value)">
           <div id="folderPageSummary" aria-live="polite"></div>
         </div>
-        <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px">Music and video folders are two separate lists, and each has its own switch. Turning the videos off in a folder leaves the songs in it alone.</div>
-        <div id="folderMusicSection" style="margin-top:12px">
-          <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎵 Music folders</span><span id="folderMusicSummary" class="mm-folder-group-count"></span></div>
+        <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px">Your audio and your videos are two separate lists, and every folder has a switch of its own. Turning the videos off in a folder leaves the songs in it alone.</div>
+        <div id="folderMusicSection" style="margin-top:14px">
+          <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎵 Audio &amp; music folders</span><span id="folderMusicSummary" class="mm-folder-group-count"></span></div>
+          <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:2px">The songs on this phone. A folder that is switched off is left out of the library.</div>
           <div id="folderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+          <button type="button" class="btn btn-g mm-folder-more" id="folderMusicMore" onclick="showMoreFolderChoices('music')" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more music folders</button>
         </div>
-        <div id="folderVideoSection" style="margin-top:14px">
+        <div id="folderVideoSection" style="margin-top:16px">
           <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎬 Video folders</span><span id="folderVideoSummary" class="mm-folder-group-count"></span></div>
+          <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:2px">The videos on this phone. On Android 13 and later they need their own permission, which the Videos switch in the library asks for.</div>
           <div id="videoFolderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+          <button type="button" class="btn btn-g mm-folder-more" id="folderVideoMore" onclick="showMoreFolderChoices('video')" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more video folders</button>
         </div>
-        <button type="button" class="btn btn-g mm-folder-more" id="folderShowMore" onclick="showMoreFolderChoices()" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more folders</button>
-        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" style="flex:1;justify-content:center;min-height:44px" onclick="applyFolderChoices()">Apply</button><button class="btn btn-g" style="min-height:44px" onclick="clearFolderFilter()">All on</button></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-p" style="flex:1;justify-content:center;min-height:44px" onclick="applyFolderChoices()">Apply</button><button class="btn btn-g" style="min-height:44px" onclick="clearFolderFilter()">All on</button></div>
       </div>
     </div>
   </div></div>
@@ -2264,10 +2272,16 @@ function restoreSavedPosition(positionMs){
   const restored=String((_queueTracks[_currentIndex]||{}).id||'');
   const current=nativeCurrentId();
   if(restored&&current&&restored!==current)return false;
-  let nativePos=0;
-  try{nativePos=Number(AndroidBridge.getPositionMs())||0}catch(e){}
-  // The song is at the place it was left.  There is nothing to do.
-  if(Math.abs(nativePos-saved)<2000)return false;
+  // The phone is the truth.  The music carries on while the app is in the
+  // background, so the place the phone is at now is the right place.  The
+  // saved place is the place the song was at when the app went away, and
+  // putting it back takes the song back to that place: leave the app at
+  // second twelve, go to another app, and come back to find the song at
+  // second twelve again, whatever it had reached in the meantime.  The
+  // saved place is only used when the phone has nothing at all.
+  let nativePos=0,playing=false;
+  try{nativePos=Number(AndroidBridge.getPositionMs())||0;playing=!!AndroidBridge.isPlayingNative()}catch(e){}
+  if(nativePos>0||playing)return false;
   try{AndroidBridge.seekToMs(saved);return true}catch(e){return false}
 }
 /**
@@ -2590,7 +2604,12 @@ window.onNativeLibraryScanned=function(payload){
   // videos in it and a library that was not allowed to read the videos
   // look the same otherwise, and the person is left thinking that the
   // phone holds no videos at all.
-  window._lastVideoError=String(page.videoError||'')||window._lastVideoError||'';
+  // The reason is the one this read gives.  It used to be kept when the
+  // next read was a good one, so a library that could be read still said
+  // that the videos could not be read, and the person was told about a
+  // problem that was not there any more.
+  window._lastVideoError=String(page.videoError||'');
+  window._lastVideoErrorDetail=String(page.videoErrorDetail||'');
 
   if(page.error){
     if(btn){btn.textContent='↺ Scan';btn.disabled=false}
@@ -2651,9 +2670,19 @@ window.onNativeLibraryScanned=function(payload){
  */
 function applyVideoScanStatus(){
   const why=String(window._lastVideoError||'');
-  if(!why)return;
-  if(why==='permission')setScanStatus('MixMind needs your permission to read your videos. Tap Videos, then allow it in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.');
-  else setScanStatus('Your videos could not be read. Tap Scan to try again.');
+  const notice=document.getElementById('libraryVideoNotice');
+  const btn=document.getElementById('libraryVideosToggle');
+  if(!why){
+    if(notice){notice.style.display='none';notice.textContent='';}
+    if(btn){btn.style.borderColor='';btn.style.color='';}
+    return;
+  }
+  const said=why==='permission'
+    ? 'MixMind cannot read your videos yet. Turn on the Videos switch above, then allow Photos and videos in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.'
+    : 'Your videos could not be read. Tap Scan to try again.';
+  if(notice){notice.style.display='block';notice.textContent=said;}
+  if(btn){btn.style.borderColor='var(--danger)';btn.style.color='var(--danger)';}
+  setScanStatus(said);
 }
 /**
  * The answer to the question about reading the videos.
@@ -2723,6 +2752,16 @@ window.addEventListener('visibilitychange',()=>{
           applyRestoredQueue(JSON.parse(AndroidBridge.restoreQueueState()||'{}'),tracks,false);
         }
       }
+    }catch(e){}
+    // The music carried on while the app was away.  The place the song is
+    // at now is shown at once, so that the screen agrees with the sound
+    // instead of showing the place the song was at when the app went.
+    try{
+      if(window.AndroidBridge&&typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative()){
+        setPlayState(true);
+        startProgressPoll();
+      }
+      refreshNowPlaying();
     }catch(e){}
   }
 });
@@ -3583,36 +3622,77 @@ function folderRowHtml(f,kind){
     <span class="badge">${count}</span>
   </label>`;
 }
+/**
+ * How many folders of a kind are shown before the "show more" button has
+ * to be pressed, and how many more that button shows.
+ *
+ * <p>The two lists are counted apart, so that a long list of music folders
+ * does not push the video folders out of sight.  The first page is short,
+ * so that the settings do not open into a wall of folders; after that the
+ * button shows a good many at a time, so that a large library is not a
+ * long walk.
+ */
+const FOLDER_PAGE=25;
+const FOLDER_STEP=100;
 function renderFolderChoices(){
   const host=document.getElementById('folderChoices');
   const videoHost=document.getElementById('videoFolderChoices');
   const summary=document.getElementById('folderSummary');
   if(!host)return;
   const opts=folderOptions();
-  folderChoiceDraft();
+  const draft=folderChoiceDraft();
   const query=(document.getElementById('folderSearch')?.value||'').trim().toLowerCase();
   const filtered=query?opts.filter(f=>(f.name+' '+f.path).toLowerCase().includes(query)):opts;
-  const limit=Math.max(100,Number(window._folderVisibleLimit)||100);
-  const shown=filtered.slice(0,limit);
   // The music and the videos are two lists.  A folder that holds both
   // appears in both, because the two switches are apart.
-  const musicRows=shown.filter(f=>f.kind!=='video');
-  const videoRows=shown.filter(f=>f.kind!=='audio');
+  const musicAll=orderFolders(filtered.filter(f=>f.kind!=='video'),draft,'music');
+  const videoAll=orderFolders(filtered.filter(f=>f.kind!=='audio'),draft,'video');
+  const musicLimit=Math.max(FOLDER_PAGE,Number(window._folderMusicLimit)||FOLDER_PAGE);
+  const videoLimit=Math.max(FOLDER_PAGE,Number(window._folderVideoLimit)||FOLDER_PAGE);
+  const musicRows=musicAll.slice(0,musicLimit);
+  const videoRows=videoAll.slice(0,videoLimit);
+  const musicMore=document.getElementById('folderMusicMore');
+  const videoMore=document.getElementById('folderVideoMore');
   if(!opts.length){
     host.innerHTML='<div style="font-size:12px;color:var(--m)">No folders yet. Scan your library first.</div>';
     if(videoHost)videoHost.innerHTML='';
     if(summary)summary.textContent='';
-    const more=document.getElementById('folderShowMore');if(more)more.style.display='none';
+    if(musicMore)musicMore.style.display='none';
+    if(videoMore)videoMore.style.display='none';
+    const page=document.getElementById('folderPageSummary');if(page)page.textContent='';
     return;
   }
   host.innerHTML=musicRows.map(f=>folderRowHtml(f,'music')).join('')||'<div style="font-size:12px;color:var(--m)">No music folders match this search.</div>';
   if(videoHost)videoHost.innerHTML=videoRows.map(f=>folderRowHtml(f,'video')).join('')||'<div style="font-size:12px;color:var(--m)">No video folders match this search.</div>';
-  const remaining=Math.max(0,filtered.length-shown.length);
-  const more=document.getElementById('folderShowMore');
-  if(more){more.style.display=remaining?'inline-flex':'none';more.textContent='Show more folders \u00b7 '+remaining+' remaining';}
+  const musicLeft=Math.max(0,musicAll.length-musicRows.length);
+  if(musicMore){musicMore.style.display=musicLeft?'inline-flex':'none';musicMore.textContent='Show more music folders \u00b7 '+musicLeft+' remaining';}
+  const videoLeft=Math.max(0,videoAll.length-videoRows.length);
+  if(videoMore){videoMore.style.display=videoLeft?'inline-flex':'none';videoMore.textContent='Show more video folders \u00b7 '+videoLeft+' remaining';}
   const page=document.getElementById('folderPageSummary');
-  if(page)page.textContent=filtered.length?(query?'Showing '+shown.length+' of '+filtered.length+' matching folders':'Showing '+shown.length+' of '+filtered.length+' folders'):'';
+  if(page)page.textContent=filtered.length?(query?'Showing '+filtered.length+' matching folders':'Showing '+filtered.length+' folders'):'';
   updateFolderChoiceSummary();
+}
+/**
+ * The folders of one kind, the ones that are switched off first.
+ *
+ * <p>The folders a person has switched off are the ones they are looking
+ * for, and they used to be scattered through the list in the order the
+ * phone happens to hold them.  They are put at the top of their own list
+ * now, so that a person who has switched a folder off finds it at once.
+ *
+ * @param rows the folders of one kind
+ * @param draft the choice that has been made but not applied yet
+ * @param kind 'music' or 'video'
+ * @return the folders, the ones that are off first
+ */
+function orderFolders(rows,draft,kind){
+  const off=[],on=[];
+  for(const f of rows){
+    const choice=draft.get(f.path);
+    const wanted=choice?(kind==='video'?choice.video:choice.music):true;
+    (wanted?on:off).push(f);
+  }
+  return off.concat(on);
 }
 /**
  * Says how many folders are switched off.
@@ -3641,7 +3721,7 @@ function updateFolderChoiceSummary(){
     const parts=[];
     if(musicOff)parts.push(musicOff+' music off');
     if(videoOff)parts.push(videoOff+' video off');
-    summary.textContent=opts.length+' folders'+(parts.length?' \u00b7 '+parts.join(', '):' \u00b7 All on');
+    summary.textContent=opts.length+' folder'+(opts.length===1?'':'s')+(parts.length?' \u00b7 '+parts.join(', '):' \u00b7 All on');
   }
 }
 /**
@@ -3680,12 +3760,14 @@ function updateFolderChoice(input){
  * @param value what has been typed
  */
 function searchFolderChoices(value){
-  window._folderVisibleLimit=100;
+  window._folderMusicLimit=FOLDER_PAGE;
+  window._folderVideoLimit=FOLDER_PAGE;
   window._folderSearchText=String(value||'');
   renderFolderChoices();
 }
-function showMoreFolderChoices(){
-  window._folderVisibleLimit=(window._folderVisibleLimit||100)+100;
+function showMoreFolderChoices(kind){
+  if(kind==='video')window._folderVideoLimit=(window._folderVideoLimit||FOLDER_PAGE)+FOLDER_STEP;
+  else window._folderMusicLimit=(window._folderMusicLimit||FOLDER_PAGE)+FOLDER_STEP;
   renderFolderChoices();
 }
 /**
@@ -3812,7 +3894,8 @@ function applyFolderChoices(){
   // The draft is kept, and seeded from the choice that has just been
   // applied, so that the switches still show what the person chose.
   window._folderChoiceDraft=new Map();
-  window._folderVisibleLimit=100;
+  window._folderMusicLimit=FOLDER_PAGE;
+  window._folderVideoLimit=FOLDER_PAGE;
   persistFolderChoices();
   renderFolderChoices();
   const active=document.querySelector('#libraryTabs .tab.active');
@@ -3860,7 +3943,8 @@ function clearFolderFilter(){
   // The draft is kept, and seeded from the choice that has just been
   // applied, so that the switches still show what the person chose.
   window._folderChoiceDraft=new Map();
-  window._folderVisibleLimit=100;
+  window._folderMusicLimit=FOLDER_PAGE;
+  window._folderVideoLimit=FOLDER_PAGE;
   persistFolderChoices();
   renderFolderChoices();
   const active=document.querySelector('#libraryTabs .tab.active');

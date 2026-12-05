@@ -34,7 +34,38 @@ library, and plays, but it has no access to the device media store.
 
 The repository keeps its old name so that the published address stays the
 same; the contents are the current payload. The release this mirrors is
-`MixMind-V17-release.apk`.
+`MixMind-V18-release.apk`.
+
+## V18
+
+Three things the owner found on the phone after V17 are repaired:
+
+* **The videos really are read.** The question put to the media database
+  had been copied from the songs and asked for columns of the audio table
+  — `artist`, `album`, `album_id`, `is_music`, `is_podcast`,
+  `is_audiobook` — that the video table does not have, so the question was
+  refused and the refusal was swallowed. A library that could not be read
+  looked exactly like a phone with no videos on it. The videos are read
+  now, once, in one place, with the columns that belong to a video, read
+  by name rather than by place, with a second and plainer question ready
+  for a phone that refuses the first. When they still cannot be read, the
+  library says so, in the place where the videos would be.
+* **The permission for the videos is asked for where it can be heard.** It
+  was asked for from the thread the web layer calls on, and a question
+  asked from there never reached the phone. It is asked on the main thread
+  now, and it may be asked again after it was refused.
+* **The music carries on, and stays where it is.** Coming back to the app
+  no longer takes the song back to the place the app was closed at. The
+  place that was saved is the place the song was at when the app went
+  away; the music carries on in the meantime, and the phone knows where
+  the song is now. The saved place is only used when the phone has nothing
+  at all.
+
+The settings now say what they mean: **Audio & music folders** and **Video
+folders**, each with a line of its own saying what it holds, each paged
+apart, with the folders that are switched off at the top of their own
+list, and one line that says how many folders there are and how many are
+off.
 
 ## V17
 
