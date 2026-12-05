@@ -403,6 +403,11 @@ html.mm-redesign #videoFolderChoices .folder-choice { width: 22px !important; he
 html.mm-redesign .mm-folder-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
 html.mm-redesign .mm-folder-group-title { font-size: 13px; font-weight: 700; color: var(--mm-text); }
 html.mm-redesign .mm-folder-group-count { font-size: 11px; color: var(--mm-muted); }
+/* Each list of folders is folded away on its own.  The count and the
+   button sit together at the end of the heading, so the heading still
+   reads as one line. */
+html.mm-redesign .mm-folder-group-end { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+html.mm-redesign .mm-folder-group-toggle { min-height: 36px; padding: 0 10px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 html.mm-redesign .mm-folder-more { min-height: 48px; }
 html.mm-redesign #folderChoices .setting { min-height: 50px; background: var(--mm-raised); border: 1px solid var(--mm-line); border-radius: 9px; }
 html.mm-redesign #settingsModal .modal input[type="range"] { accent-color: var(--mm-accent); }

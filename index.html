@@ -864,16 +864,32 @@ body.sheet-open .sheet-wash{opacity:1}
         </div>
         <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px">Your audio and your videos are two separate lists, and every folder has a switch of its own. Turning the videos off in a folder leaves the songs in it alone.</div>
         <div id="folderMusicSection" style="margin-top:14px">
-          <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎵 Audio &amp; music folders</span><span id="folderMusicSummary" class="mm-folder-group-count"></span></div>
-          <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:2px">The songs on this phone. A folder that is switched off is left out of the library.</div>
-          <div id="folderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
-          <button type="button" class="btn btn-g mm-folder-more" id="folderMusicMore" onclick="showMoreFolderChoices('music')" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more music folders</button>
+          <div class="mm-folder-group-head">
+            <span class="mm-folder-group-title">🎵 Audio &amp; music folders</span>
+            <span class="mm-folder-group-end">
+              <span id="folderMusicSummary" class="mm-folder-group-count"></span>
+              <button type="button" class="btn btn-g mm-folder-group-toggle" id="folderMusicToggle" aria-expanded="true" aria-controls="folderMusicBody" onclick="toggleFolderGroup('music')" style="min-height:36px;padding:0 10px">⌃ Hide</button>
+            </span>
+          </div>
+          <div id="folderMusicBody">
+            <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:2px">The songs on this phone. A folder that is switched off is left out of the library.</div>
+            <div id="folderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+            <button type="button" class="btn btn-g mm-folder-more" id="folderMusicMore" onclick="showMoreFolderChoices('music')" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more music folders</button>
+          </div>
         </div>
         <div id="folderVideoSection" style="margin-top:16px">
-          <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎬 Video folders</span><span id="folderVideoSummary" class="mm-folder-group-count"></span></div>
-          <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:2px">The videos on this phone. On Android 13 and later they need their own permission, which the Videos switch in the library asks for.</div>
-          <div id="videoFolderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
-          <button type="button" class="btn btn-g mm-folder-more" id="folderVideoMore" onclick="showMoreFolderChoices('video')" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more video folders</button>
+          <div class="mm-folder-group-head">
+            <span class="mm-folder-group-title">🎬 Video folders</span>
+            <span class="mm-folder-group-end">
+              <span id="folderVideoSummary" class="mm-folder-group-count"></span>
+              <button type="button" class="btn btn-g mm-folder-group-toggle" id="folderVideoToggle" aria-expanded="true" aria-controls="folderVideoBody" onclick="toggleFolderGroup('video')" style="min-height:36px;padding:0 10px">⌃ Hide</button>
+            </span>
+          </div>
+          <div id="folderVideoBody">
+            <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:2px">The videos on this phone. On Android 13 and later they need their own permission, which the Videos switch in the library asks for.</div>
+            <div id="videoFolderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+            <button type="button" class="btn btn-g mm-folder-more" id="folderVideoMore" onclick="showMoreFolderChoices('video')" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more video folders</button>
+          </div>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-p" style="flex:1;justify-content:center;min-height:44px" onclick="applyFolderChoices()">Apply</button><button class="btn btn-g" style="min-height:44px" onclick="clearFolderFilter()">All on</button></div>
       </div>
@@ -1368,6 +1384,34 @@ function toggleFoldersSection(force){
   try{MMPrefs.setStr('mm.foldersCollapsed',collapsed?'1':'0')}catch(e){}
 }
 /**
+ * Folds one of the two lists of folders away, or opens it again.
+ *
+ * <p>Each list has a button of its own.  A person who is looking for one
+ * folder of music does not have to scroll past every video folder to reach
+ * the ones under it, and the two lists can be read one at a time.  Nothing
+ * is taken away: the list, its summary and its own "show more" button are
+ * all still there, and are drawn again the moment the list is opened.
+ *
+ * <p>The choice is kept, so the settings look the way the person left them
+ * the next time they are opened.
+ *
+ * @param kind 'music' or 'video'
+ * @param force true to open the list, false to fold it away
+ */
+function toggleFolderGroup(kind,force){
+  const isVideo=kind==='video';
+  const body=document.getElementById(isVideo?'folderVideoBody':'folderMusicBody');
+  const button=document.getElementById(isVideo?'folderVideoToggle':'folderMusicToggle');
+  if(!body)return;
+  const collapsed=typeof force==='boolean'?!force:body.style.display!=='none';
+  body.style.display=collapsed?'none':'';
+  if(button){
+    button.textContent=collapsed?'⌄ Show':'⌃ Hide';
+    button.setAttribute('aria-expanded',collapsed?'false':'true');
+  }
+  try{MMPrefs.setStr(isVideo?'mm.foldersVideoCollapsed':'mm.foldersMusicCollapsed',collapsed?'1':'0')}catch(e){}
+}
+/**
  * Turns the video files on or off in the library.
  *
  * <p>A phone holds a great many recordings and clips that are not music,
@@ -1380,6 +1424,13 @@ function toggleVideosInLibrary(force){
   window._includeVideos=on;
   try{MMPrefs.setBool('mm.includeVideos',on)}catch(e){}
   syncVideosToggle();
+  // On Android 13 and later the videos have a permission of their own, and
+  // the phone has to be asked for it before a single video can be read.
+  // The question is put now, rather than waiting for a library read to
+  // fail and report that the videos could not be read.
+  if(on){
+    try{if(window.AndroidBridge&&typeof AndroidBridge.requestVideoPermission==='function')AndroidBridge.requestVideoPermission()}catch(e){}
+  }
   try{handleScan()}catch(e){}
 }
 /**
@@ -2677,12 +2728,21 @@ function applyVideoScanStatus(){
     if(btn){btn.style.borderColor='';btn.style.color='';}
     return;
   }
+  const on=!!window._includeVideos;
   const said=why==='permission'
-    ? 'MixMind cannot read your videos yet. Turn on the Videos switch above, then allow Photos and videos in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.'
+    ? (on
+        ? 'MixMind cannot read your videos yet. Allow Photos and videos in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.'
+        : 'MixMind cannot read your videos yet. Turn on the Videos switch above, then allow Photos and videos in Android Settings \u2192 Apps \u2192 MixMind \u2192 Permissions.')
     : 'Your videos could not be read. Tap Scan to try again.';
   if(notice){notice.style.display='block';notice.textContent=said;}
   if(btn){btn.style.borderColor='var(--danger)';btn.style.color='var(--danger)';}
   setScanStatus(said);
+  // The phone has to be asked for the permission to read the videos.  The
+  // question is put from here as well, so that it is put even when the
+  // library was read by a path that does not ask for it.
+  if(why==='permission'&&on){
+    try{if(window.AndroidBridge&&typeof AndroidBridge.requestVideoPermission==='function')AndroidBridge.requestVideoPermission()}catch(e){}
+  }
 }
 /**
  * The answer to the question about reading the videos.
@@ -4032,6 +4092,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     MMPrefs.hydrate();
     setTheme(MMPrefs.str('mm.theme','midnight'));
     if(MMPrefs.str('mm.foldersCollapsed','0')==='1')toggleFoldersSection(false);
+    // The two lists of folders are folded away and opened on their own.
+    if(MMPrefs.str('mm.foldersMusicCollapsed','0')==='1')toggleFolderGroup('music',false);
+    if(MMPrefs.str('mm.foldersVideoCollapsed','0')==='1')toggleFolderGroup('video',false);
     setupTabStrip();
     // The video files are only read when the person asks for them, and the
     // switch has to show the right state before anything is tapped.

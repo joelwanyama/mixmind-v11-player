@@ -34,7 +34,44 @@ library, and plays, but it has no access to the device media store.
 
 The repository keeps its old name so that the published address stays the
 same; the contents are the current payload. The release this mirrors is
-`MixMind-V18-release.apk`.
+`MixMind-V19-release.apk`.
+
+## V19
+
+The videos still did not show on the phone after V18, and the reason was in
+the question that was put to the media database:
+
+* **The name of the file was asked for by the wrong name.** The question
+  asked for `display_name`, which is not a column of the media database at
+  all — the column has always been called `_display_name`, with the mark in
+  front, and the phone refuses a question that names a column it does not
+  have. Both questions were refused, because the plainer second question
+  had the same wrong name in it, and the refusal was swallowed: a library
+  that could not be read looked exactly like a phone with no videos on it.
+  The questions ask for the column by the name it really has now. The
+  songs were never affected, which is why the question for them has always
+  asked for `_display_name`.
+* **A recording the phone has not finished indexing is still a video.**
+  The media database writes such a recording down with a length of zero,
+  and every one of them was thrown away, so a phone full of recordings
+  looked like a phone with no videos on it. The length is asked for from
+  the file itself now, and a video the file will not talk about is kept
+  rather than lost.
+* **The permission for the videos reaches the phone.** The question was
+  put from the thread the web layer calls on, and a question asked from
+  there never reached the phone. The page asks for the songs and the
+  videos together now, on the thread that owns the screen, and the app
+  asks when it opens with the videos wanted and the phone has not allowed
+  them yet.
+
+Settings → Library folders: **Audio & music folders** and **Video folders**
+are two lists that fold away and open on their own, so a long list of
+music folders does not push the video folders out of sight. The list, its
+summary and its own "show more" button are all still there; the separate
+choices, the search and the batched application are untouched.
+
+The music carries on in the background and comes back to the place the song
+was at, as before.
 
 ## V18
 
