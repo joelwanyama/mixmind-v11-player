@@ -19,11 +19,13 @@
  * Messages in:
  *   {type:'analyze', job:<n>, samples:Float32Array, sampleRate:<n>,
  *    length:<n>, duration:<n>}
+ *   {type:'unbase64', job:<n>, text:<base64>}
  *
  * Messages out:
  *   {type:'ready'}
  *   {type:'done', job:<n>, result:{...}}
  *   {type:'failed', job:<n>, error:<text>}
+ *   {type:'unbase64ed', job:<n>, bytes:<ArrayBuffer>}
  */
 'use strict';
 
@@ -155,9 +157,41 @@
     };
   }
 
+  /**
+   * Turns a song's text of base64 back into the bytes of the song.
+   *
+   * <p>Doing this here rather than on the screen's own thread is the
+   * difference between a measurement that nobody notices and one that
+   * stops the app for a moment: the text of a whole song is millions of
+   * characters, and turning them into bytes one at a time takes long
+   * enough to be felt.
+   */
+  function unbase64(text) {
+    var bin = atob(text);
+    var n = bin.length;
+    var out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) {
+      out[i] = bin.charCodeAt(i);
+    }
+    return out.buffer;
+  }
+
   self.onmessage = function (event) {
     var data = event && event.data;
     if (!data || typeof data !== 'object') return;
+    if (data.type === 'unbase64') {
+      try {
+        var bytes = unbase64(String(data.text || ''));
+        self.postMessage({ type: 'unbase64ed', job: data.job, bytes: bytes }, [bytes]);
+      } catch (e) {
+        self.postMessage({
+          type: 'failed',
+          job: data.job,
+          error: String((e && e.message) || e)
+        });
+      }
+      return;
+    }
     if (data.type === 'init') {
       var ok = loadEngine();
       self.postMessage({ type: ok ? 'ready' : 'failed', error: ok ? '' : 'the measuring engine could not be loaded' });

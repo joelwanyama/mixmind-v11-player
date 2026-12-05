@@ -440,9 +440,9 @@
       let read;try{read=JSON.parse(readRaw)}catch(e){read={}}
       if(read.error)throw new Error(read.error);
       if(!read.base64)throw new Error('empty audio data');
-      const bytes=base64ToBytes(read.base64);
+      const bytes=await unbase64InWorker(read.base64);
       if(bytes.length!==sourceSize)throw new Error('Incomplete local audio read; analysis not run on a truncated file.');
-      return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+      return bytes;
     }
     throw new Error('the phone cannot give the sound of this song');
   }
@@ -451,6 +451,10 @@
    * The text the phone sent, turned into the bytes of the song.
    *
    * <p>Only used when the phone will not give the sound in any other way.
+   *
+   * <p>The turning happens on the worker.  The text of a whole song is
+   * millions of characters, and doing that work on the screen's own
+   * thread stopped the app for a moment every time a song was measured.
    */
   function base64ToBytes(text){
     const bin=atob(text);
@@ -458,6 +462,35 @@
     const out=new Uint8Array(n);
     for(let i=0;i<n;i++)out[i]=bin.charCodeAt(i);
     return out;
+  }
+
+  /**
+   * The text the phone sent, turned into bytes on the worker.
+   *
+   * <p>The worker is asked first, and the screen's own thread is used
+   * only when there is no worker to ask.
+   *
+   * @param text the sound of the song, as base64
+   * @return the sound, as bytes
+   */
+  function unbase64InWorker(text){
+    const worker=getWorker();
+    if(!worker)return Promise.resolve(base64ToBytes(text).buffer);
+    const job=++_jobSeq;
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{cleanup();reject(new Error('the sound could not be turned into bytes in time'))},WORKER_TIMEOUT_MS);
+      const onMessage=(event)=>{
+        const data=event&&event.data;
+        if(!data||data.job!==job)return;
+        if(data.type==='unbase64ed'){cleanup();resolve(data.bytes);return}
+        if(data.type==='failed'){cleanup();reject(new Error(data.error||'the sound could not be turned into bytes'));return}
+      };
+      const cleanup=()=>{clearTimeout(timer);try{worker.removeEventListener('message',onMessage)}catch(e){}};
+      worker.addEventListener('message',onMessage);
+      try{
+        worker.postMessage({type:'unbase64',job:job,text:text});
+      }catch(e){cleanup();reject(e)}
+    });
   }
 
   /**

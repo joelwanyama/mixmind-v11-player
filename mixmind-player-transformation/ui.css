@@ -138,7 +138,16 @@ html.mm-redesign .nav-links .nav-icon { display: block; width: 20px; height: 20p
 html.mm-redesign .nav-links .nav-label { display: inline; font-size: 14px; }
 html.mm-redesign .nav-links .em { color: inherit; }
 html.mm-redesign .nav-actions { margin: auto 0 0; padding: 12px 3px 0; justify-content: flex-end; }
+/* The search is opened from the nav, so the button that opens it is
+   shown.  It was hidden when the library carried a search field of its
+   own. */
 html.mm-redesign .nav-actions .icon-btn { display: none; }
+html.mm-redesign .nav-actions #navSearchBtn {
+  display: grid; place-items: center; width: 48px; min-width: 48px; height: 48px; min-height: 48px;
+  border-radius: 11px; color: var(--mm-muted); background: var(--mm-raised); border: 1px solid var(--mm-line);
+  font-size: 19px;
+}
+html.mm-redesign .nav-actions #navSearchBtn:focus-visible { outline: 2px solid var(--mm-accent); outline-offset: 2px; }
 html.mm-redesign .nav-actions .profile-btn {
   width: 100%; height: 48px; display: flex; justify-content: flex-start; gap: 11px;
   padding: 0 13px; border: 1px solid var(--mm-line); border-radius: 12px;
@@ -374,6 +383,9 @@ html.mm-redesign .mm-settings-group input[type="range"] { accent-color: var(--mm
 html.mm-redesign #themeChoices { gap: 8px !important; }
 html.mm-redesign .theme-choice { min-height: 50px; border-radius: 11px; color: var(--mm-text); background: var(--mm-surface); border-color: var(--mm-line); font-size: 13px; }
 html.mm-redesign .theme-choice[aria-checked="true"] { border-color: var(--mm-accent); box-shadow: 0 0 0 2px var(--mm-accent-soft); }
+/* The shuffle order: two ways to decide the order, side by side. */
+html.mm-redesign .mm-order-choice { min-height: 48px; border-radius: 11px; color: var(--mm-text); background: var(--mm-surface); border-color: var(--mm-line); font-size: 13px; text-align: center; }
+html.mm-redesign .mm-order-choice[aria-pressed="true"] { border-color: var(--mm-accent); box-shadow: 0 0 0 2px var(--mm-accent-soft); }
 html.mm-redesign #foldersSection { margin-top: 8px !important; padding: 14px !important; background: var(--mm-surface) !important; border: 1px solid var(--mm-line) !important; border-radius: 13px !important; }
 html.mm-redesign #foldersSection > div:first-child > div > div:first-child { color: var(--mm-text); font-size: 14px !important; font-weight: 670 !important; }
 html.mm-redesign #foldersBody { padding-top: 3px; }
@@ -383,6 +395,14 @@ html.mm-redesign #folderPageSummary { color: var(--mm-muted); font-size: 11px; }
 html.mm-redesign #folderChoices { max-height: 320px; overflow: auto; overscroll-behavior: contain; }
 html.mm-redesign #folderChoices .folder-row { min-height: 48px; }
 html.mm-redesign #folderChoices .folder-choice { width: 22px !important; height: 22px !important; accent-color: var(--mm-accent) !important; }
+/* The music folders and the video folders are two lists, each with its own
+   heading, so the person can tell at a glance which switch is which. */
+html.mm-redesign #videoFolderChoices { max-height: 320px; overflow: auto; overscroll-behavior: contain; }
+html.mm-redesign #videoFolderChoices .folder-row { min-height: 48px; }
+html.mm-redesign #videoFolderChoices .folder-choice { width: 22px !important; height: 22px !important; accent-color: var(--mm-accent) !important; }
+html.mm-redesign .mm-folder-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+html.mm-redesign .mm-folder-group-title { font-size: 13px; font-weight: 700; color: var(--mm-text); }
+html.mm-redesign .mm-folder-group-count { font-size: 11px; color: var(--mm-muted); }
 html.mm-redesign .mm-folder-more { min-height: 48px; }
 html.mm-redesign #folderChoices .setting { min-height: 50px; background: var(--mm-raised); border: 1px solid var(--mm-line); border-radius: 9px; }
 html.mm-redesign #settingsModal .modal input[type="range"] { accent-color: var(--mm-accent); }

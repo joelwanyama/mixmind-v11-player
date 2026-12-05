@@ -51,27 +51,63 @@
     parent.appendChild(section);
   }
 
+  /* The settings panel is put into groups.  The groups are found by what
+   * each part of the panel is, and not by where it happens to stand, so
+   * that a control which is added to the panel later is not quietly left
+   * out of it. */
+  function holds(node, selector) {
+    if (!node) return false;
+    try {
+      if (node.matches && node.matches(selector)) return true;
+      return !!node.querySelector(selector);
+    } catch (_) { return false; }
+  }
+
+  const SETTINGS_GROUP_RULES = [
+    { title: 'Appearance', test: (node) => holds(node, '#themeChoices') },
+    { title: 'Listening and transitions', test: (node) => holds(node,
+      '#autoTransitionToggle, #transitionLogToggle, #transitionDuration, #guardToggle, #strictFallbackToggle, #alwaysRecommendToggle, #shuffleOrderChoices') },
+    { title: 'Sound', test: (node) => holds(node,
+      '#normalizationToggle, #normalizationOptions, #maxDurationToggle, #maxDurationOptions') },
+    { title: 'Your library', test: (node) => holds(node,
+      '#foldersSection, #folderChoices, #videoFolderChoices, #folderShowMore, #folderSearch') },
+    { title: 'Coming later', test: (node) => node.matches && node.matches('.setting[style*="opacity"]') },
+  ];
+
   function arrangeSettings() {
     const content = document.querySelector('#settingsModal .modal > div');
     if (!content || content.dataset.mmGroupsReady === '1') return;
     const body = content.children[1];
     if (!body || body.children.length < 9) return;
+    // The parts of the panel are the children of the body of the panel and
+    // any part that stands beside the body.
     const parts = Array.from(body.children);
-    const theme = parts[0];
-    const transitions = parts.slice(1, 7);
-    const audio = parts.slice(7, 9);
-    const connect = Array.from(content.children).find((node) =>
-      node.matches && node.matches('.setting[style*="opacity"]'));
+    for (const node of Array.from(content.children)) {
+      if (node === body || node === content.firstElementChild) continue;
+      if (!parts.includes(node)) parts.push(node);
+    }
     const folders = content.querySelector('#foldersSection');
-    if (!theme || !folders) return;
+    if (!folders) return;
+
+    const groups = new Map(SETTINGS_GROUP_RULES.map((rule) => [rule.title, []]));
+    const leftovers = [];
+    for (const part of parts) {
+      const rule = SETTINGS_GROUP_RULES.find((candidate) => {
+        try { return candidate.test(part); } catch (_) { return false; }
+      });
+      if (rule) groups.get(rule.title).push(part);
+      else leftovers.push(part);
+    }
+    // The folders belong with the library, whatever else stands near them.
+    if (!groups.get('Your library').includes(folders)) groups.get('Your library').unshift(folders);
 
     const header = content.firstElementChild;
     Array.from(content.children).slice(1).forEach((node) => node.remove());
-    addSettingsGroup(content, 'Appearance', [theme]);
-    addSettingsGroup(content, 'Listening and transitions', transitions);
-    addSettingsGroup(content, 'Sound', audio);
-    addSettingsGroup(content, 'Your library', [folders]);
-    if (connect) addSettingsGroup(content, 'Coming later', [connect]);
+    for (const rule of SETTINGS_GROUP_RULES) {
+      const nodes = groups.get(rule.title);
+      if (nodes.length) addSettingsGroup(content, rule.title, nodes);
+    }
+    if (leftovers.length) addSettingsGroup(content, 'More', leftovers);
     content.dataset.mmGroupsReady = '1';
   }
 

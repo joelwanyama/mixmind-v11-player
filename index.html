@@ -26,6 +26,8 @@ html,body{margin:0;background:var(--bg);color:var(--t);font-family:"Plus Jakarta
 .theme-choice{min-height:44px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:var(--s);border:1px solid var(--b);color:var(--t);font:600 12px inherit;text-align:left;cursor:pointer}
 #queueActions .btn{height:auto!important;min-height:44px;padding:0 12px!important;font-size:12px!important}#queueActions #historyCount{min-height:44px;display:inline-flex;align-items:center;padding:0 10px}
 .theme-choice[aria-checked="true"]{border-color:var(--a);box-shadow:0 0 0 2px var(--a-soft)}
+.mm-order-choice{min-height:44px;padding:8px 10px;border-radius:12px;background:var(--s);border:1px solid var(--b);color:var(--t);font:600 12px inherit;cursor:pointer}
+.mm-order-choice[aria-pressed="true"]{border-color:var(--a);box-shadow:0 0 0 2px var(--a-soft)}
 .theme-dot{width:16px;height:16px;flex:none;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 3px color-mix(in srgb,var(--swatch) 20%,transparent)}
 .no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
 .wrap{max-width:1600px;margin:0 auto;padding:0 16px}
@@ -131,6 +133,30 @@ html,body{margin:0;background:var(--bg);color:var(--t);font-family:"Plus Jakarta
 .row-art.sm{width:36px;height:36px;flex:0 0 36px}
 .row-art img{width:100%;height:100%;object-fit:cover;display:block}
 
+/* SEARCH - one compact panel over the page, and nothing left behind */
+.mm-search-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(5,8,9,.62);backdrop-filter:blur(6px);display:none;place-items:start center;padding:12vh 16px 16px}
+.mm-search-backdrop.open{display:grid}
+.mm-search-panel{position:relative;width:100%;max-width:460px;max-height:58vh;display:flex;flex-direction:column;background:var(--s);border:1px solid var(--b);border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.55);overflow:hidden}
+.mm-search-head{display:flex;align-items:center;gap:9px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--b)}
+.mm-search-icon{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;color:var(--m);font-size:17px}
+.mm-search-field{flex:1;min-width:0;height:48px;background:var(--e);border:1px solid var(--b);border-radius:12px;color:var(--t);font-size:15px;padding:0 10px 0 12px;outline:none}
+.mm-search-field:focus-visible{border-color:var(--a);box-shadow:0 0 0 3px var(--a-ring)}
+.mm-search-clear{flex:0 0 auto;width:48px;height:48px;display:none;place-items:center;background:transparent;border:0;color:var(--m);font-size:17px;border-radius:12px;cursor:pointer}
+.mm-search-clear.visible{display:grid}
+.mm-search-clear:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.mm-search-count{flex:0 0 auto;font-size:11px;color:var(--m);padding:8px 14px 4px}
+.mm-search-results{margin:0;padding:0 0 8px;list-style:none;overflow-y:auto;overscroll-behavior:contain;max-height:calc(58vh - 110px)}
+.mm-search-results li{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;background:transparent;border:0;border-bottom:1px solid var(--b);color:var(--t);text-align:left;font:inherit;cursor:pointer}
+.mm-search-results li:last-child{border-bottom:0}
+.mm-search-results li:hover,.mm-search-results li:focus-visible{background:var(--e)}
+.mm-search-results li:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+.mm-search-art{flex:0 0 auto;width:36px;height:36px;border-radius:9px;object-fit:cover;background:var(--e);display:grid;place-items:center;color:var(--m);font-size:14px}
+.mm-search-copy{flex:1;min-width:0}
+.mm-search-title{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-search-artist{display:block;font-size:11px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-search-empty{padding:14px;font-size:13px;color:var(--m)}
+.mm-search-badge{flex:0 0 auto;font-size:10px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--e);color:var(--a);border:1px solid var(--b)}
+
 /* LIBRARY header with search + filter */
 .lib-bar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .lib-bar input{flex:1 1 100%;min-width:160px;height:34px;background:var(--e);border:1px solid var(--b);border-radius:10px;color:var(--t);padding:0 12px;font-size:13px;outline:none}
@@ -187,7 +213,7 @@ html,body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:v
 .sheet{max-height:96dvh;border-radius:28px 28px 0 0;background:linear-gradient(180deg,rgba(10,8,12,.42),rgba(10,8,12,.72)),var(--current-art,none),var(--player-surface,var(--bg));background-position:center;background-size:cover;background-attachment:local;border-color:var(--a-ring);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;isolation:isolate}.sheet>*{position:relative;z-index:1;flex-shrink:0}.sheet>div:nth-child(2){padding:18px 22px!important}.sheet .sheet-handle{width:48px;height:5px;border-radius:99px;background:#666;margin:10px auto}.sheet img{width:min(72vw,340px)!important;height:min(72vw,340px)!important;max-width:100%;border-radius:22px!important}.sheet>div:nth-child(3){padding:20px 24px!important;display:flex;flex-direction:column;align-items:center;text-align:center}.sheet>div:nth-child(3)>div{width:100%}.sheet #sheetTitle{font-size:23px!important}.sheet #sheetMeta{font-size:15px!important;margin-top:5px}.sheet .ctrl{width:60px;height:60px;flex-basis:60px;font-size:20px}.sheet .ctrl svg{width:28px;height:28px}.sheet .ctrl.p{width:72px;height:72px;flex-basis:72px}.sheet .ctrl.p svg{width:32px;height:32px}.sheet #sheetQueue{width:100%;text-align:left}.sheet .row{background:transparent!important}
 .group-detail{background:#19191b;border-radius:24px;padding:16px;margin-top:14px}.group-detail .detail-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.group-detail .detail-art{width:68px;height:68px;border-radius:14px;object-fit:cover;background:#303034}.group-detail h3{font-size:20px;margin:0 0 3px}.group-detail .actions{margin:0 0 14px}.seek-bar{width:100%;accent-color:var(--a);height:26px;margin:0;touch-action:pan-y}.seek-times{display:flex;justify-content:space-between;color:var(--m);font-size:13px;margin-top:-2px}.art-placeholder.has-art{padding:0}.art-placeholder.has-art img{display:block}
 #queueSec{background:#19191b;border-radius:22px;padding:16px;margin:12px 0}#queueSec .head{flex-wrap:wrap}#queueSec .head h2{font-size:18px}#queueSec .sub{font-size:14px}#queueList .row{background:transparent!important}#queueSec>div:last-child{font-size:13px!important}
-@media(max-width:600px){.nav{height:58px;padding:0 12px}.nav-links{gap:1px}.nav-links span{font-size:13px;padding:7px 8px}.nav-actions .icon-btn{display:none}.wrap{padding:0 12px}.grid{gap:14px 10px}.album-card .album-art{border-radius:16px}.auto{left:6px;right:6px;min-height:68px}.auto-ctrls .hide-m{display:none!important}#miniArtist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.track-row{gap:12px}.sheet>div:nth-child(3){padding:16px!important}}
+@media(max-width:600px){.nav{height:58px;padding:0 12px}.nav-links{gap:1px}.nav-links span{font-size:13px;padding:7px 8px}#navSearchBtn{display:grid;width:48px;height:48px}.wrap{padding:0 12px}.grid{gap:14px 10px}.album-card .album-art{border-radius:16px}.auto{left:6px;right:6px;min-height:68px}.auto-ctrls .hide-m{display:none!important}#miniArtist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.track-row{gap:12px}.sheet>div:nth-child(3){padding:16px!important}}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Modern transport + tactile feedback */
 .ctrl,.btn,.tab,.more,.theme-choice{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,color .2s,box-shadow .2s}
@@ -509,6 +535,7 @@ body.sheet-open .sheet-wash{opacity:1}
 <script src="mixmind-tempo-confidence.js"></script>
 <script src="file-engine.js"></script>
 <script src="mixmind-everywhere.js"></script>
+<script src="mixmind-flow-shuffle.js"></script>
 <script src="canonical-ai-engine.js"></script>
 <script src="mixmind-bar-floor.js"></script>
 <script src="mixmind-master-fallback-selector.js"></script>
@@ -539,7 +566,7 @@ body.sheet-open .sheet-wash{opacity:1}
     <span id="navMixes" role="button" tabindex="0" aria-label="Saved mixes" data-view="mixes" onclick="switchView('mixes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('mixes')}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="nav-label">Mi<span class="em">xes</span></span></span>
   </div>
   <div class="nav-actions">
-    <button class="icon-btn" type="button" title="Search library" aria-label="Search library" onclick="openLibrarySearch()">⌕</button>
+    <button class="icon-btn" id="navSearchBtn" type="button" title="Search library" aria-label="Search library" onclick="openLibrarySearch()">⌕</button>
     <button class="profile-btn" type="button" onclick="openSettings()" title="Settings" aria-label="Open settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Zm0-5v2m0 13.5v2m9-8.25h-2m-14 0H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
   </div>
 </nav>
@@ -558,7 +585,7 @@ body.sheet-open .sheet-wash{opacity:1}
           <span class="queue-order-label">Order</span>
           <div class="queue-order-tabs">
             <button class="tab active" data-queue-mode="SEQUENTIAL" onclick="setQueueModeUI('SEQUENTIAL',this)">In <span class="em">order</span></button>
-            <button class="tab" data-queue-mode="SHUFFLE" onclick="setQueueModeUI('SHUFFLE',this)"><span class="em">Shuffle</span></button>
+            <button class="tab" data-queue-mode="SHUFFLE" onclick="setQueueModeUI('SHUFFLE',this)" title="The order is worked out: the artists are kept apart, the energy rises and falls, and the songs you have not heard come first."><span class="em">Shuffle</span></button>
             <button class="tab" data-queue-mode="HARMONIC_WALK" onclick="setQueueModeUI('HARMONIC_WALK',this)"><span class="em">Smooth</span></button>
           </div>
         </div>
@@ -604,8 +631,7 @@ body.sheet-open .sheet-wash{opacity:1}
         <button class="tab" role="tab" data-filter="folder" onclick="filterLibrary('folder', this)">Fol<span class="em">ders</span></button>
       </div>
       </div>
-      <div class="lib-bar">
-        <input id="librarySearch" placeholder="Search your library…" oninput="onSearch(this.value)" />
+      <div class="lib-bar" style="justify-content:flex-end">
         <select id="librarySort" aria-label="Sort tracks" onchange="sortLibrary(this.value)"><option value="dateAdded">Recently added</option><option value="title">Title</option><option value="artist">Artist</option></select>
       </div>
 
@@ -754,6 +780,19 @@ body.sheet-open .sheet-wash{opacity:1}
   </div></div>
 </div>
 
+<!-- SEARCH - the panel the search lives in.  It is opened from the nav and it is gone again the moment a result is chosen. -->
+<div class="mm-search-backdrop" id="searchPanelBackdrop" onclick="if(event.target===this) closeLibrarySearch()">
+  <div class="mm-search-panel" role="dialog" aria-modal="true" aria-label="Search your library">
+    <div class="mm-search-head">
+      <span class="mm-search-icon" aria-hidden="true">⌕</span>
+      <input id="librarySearch" class="mm-search-field" type="search" autocomplete="off" aria-label="Search your library" placeholder="Search your library…" oninput="onSearch(this.value)" onkeydown="onSearchKey(event)">
+      <button type="button" id="librarySearchClear" class="mm-search-clear" aria-label="Clear the search" onclick="clearLibrarySearch()">✕</button>
+    </div>
+    <div class="mm-search-count" id="librarySearchCount" aria-live="polite"></div>
+    <ul class="mm-search-results" id="librarySearchResults"></ul>
+  </div>
+</div>
+
 <div class="backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
   <div class="modal"><div style="padding:14px">
     <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800">Settings</div><button type="button" id="settingsClose" class="icon-btn" onclick="closeSettings()" aria-label="Close settings" style="min-width:40px;min-height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--e);border:1px solid var(--b);color:var(--m);font-size:15px">✕</button></div>
@@ -768,6 +807,15 @@ body.sheet-open .sheet-wash{opacity:1}
       <div class="setting"><div><div style="font-weight:700;font-size:13px">Automatic transitions</div><div style="font-size:11px;color:var(--m)">Blend into the next song</div></div><div class="toggle on" id="autoTransitionToggle" role="switch" aria-checked="true" onclick="togglePreference('mm.autoTransitions',this)"></div></div>
       <div class="setting"><div><div style="font-weight:700;font-size:13px">Transition timeline</div><div style="font-size:11px;color:var(--m)">Keep a log of every transition</div></div><div class="toggle" id="transitionLogToggle" role="switch" aria-checked="false" onclick="toggleTransitionLog(this)"></div></div>
       <div style="padding:8px 10px;background:var(--e);border-radius:10px"><label for="transitionDuration" style="display:flex;justify-content:space-between;font-size:12px"><span>Crossfade length</span><strong id="transitionDurationLabel">3.2 s</strong></label><input id="transitionDuration" type="range" min="1" max="8" step="0.5" value="3.2" style="width:100%;accent-color:var(--a)" oninput="setTransitionDuration(this.value)"></div>
+      <div style="padding:10px 0 4px">
+        <div style="font-weight:700;font-size:13px">Shuffle order</div>
+        <div style="font-size:11px;color:var(--m);margin-top:3px">How the shuffle decides what comes next</div>
+        <div id="shuffleOrderChoices" role="radiogroup" aria-label="Shuffle order" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">
+          <button type="button" class="mm-order-choice" data-shuffle-order="planned" onclick="setShuffleOrder('planned')" aria-pressed="true" aria-checked="true">Planned</button>
+          <button type="button" class="mm-order-choice" data-shuffle-order="random" onclick="setShuffleOrder('random')" aria-pressed="false" aria-checked="false">Random</button>
+        </div>
+        <div id="shuffleOrderSummary" style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px"></div>
+      </div>
       <div class="setting"><div><div style="font-weight:700;font-size:13px">Song Guard</div><div style="font-size:11px;color:var(--m)">Let each song finish</div></div><div class="toggle on" id="guardToggle" role="switch" aria-checked="true" onclick="toggleGuard(this)"></div></div>
       <div class="setting"><div><div style="font-weight:700;font-size:13px">Strict fallback</div><div style="font-size:11px;color:var(--m)">Cut sharply when vocals clash</div></div><div class="toggle on" id="strictFallbackToggle" role="switch" aria-checked="true" onclick="togglePreference('mm.strictFallback',this)"></div></div>
       <div class="setting"><div><div style="font-weight:700;font-size:13px">Always apply recommended</div><div style="font-size:11px;color:var(--m)">Blend anyway, even with vocals</div></div><div class="toggle" id="alwaysRecommendToggle" role="switch" aria-checked="false" onclick="togglePreference('mm.alwaysRecommended',this)"></div></div>
@@ -778,6 +826,20 @@ body.sheet-open .sheet-wash{opacity:1}
         <label for="normalizationCeiling" style="display:flex;justify-content:space-between;font-size:12px"><span>Peak ceiling</span><strong id="normalizationCeilingLabel">-1 dBTP</strong></label>
         <input id="normalizationCeiling" type="range" min="-6" max="-0.5" step="0.5" value="-1" style="width:100%;accent-color:var(--a)" oninput="setNormalizationCeiling(this.value)">
         <div style="font-size:11px;color:var(--m);line-height:1.5">Songs are measured and brought to the target level. Nothing is clipped.</div>
+      </div>
+      <div class="setting"><div><div style="font-weight:700;font-size:13px">Limit song length</div><div style="font-size:11px;color:var(--m)">Leave long recordings out of the library</div></div><div class="toggle" id="maxDurationToggle" role="switch" aria-checked="false" onclick="toggleMaxDuration(this)"></div></div>
+      <div id="maxDurationOptions" style="display:none;flex-direction:column;gap:9px;padding:12px;background:var(--e);border:1px solid var(--b);border-radius:12px">
+        <label for="maxDurationSelect" style="display:flex;justify-content:space-between;font-size:12px"><span>Maximum length</span><strong id="maxDurationLabel">6 min</strong></label>
+        <select id="maxDurationSelect" onchange="setMaxDuration(this.value)" style="width:100%;min-height:44px;padding:8px;border-radius:10px;background:var(--s);color:var(--tx);border:1px solid var(--b);font-size:13px">
+          <option value="180">3 min</option>
+          <option value="240">4 min</option>
+          <option value="300">5 min</option>
+          <option value="360" selected>6 min</option>
+          <option value="480">8 min</option>
+          <option value="600">10 min</option>
+          <option value="900">15 min</option>
+        </select>
+        <div id="maxDurationSummary" style="font-size:11px;color:var(--m);line-height:1.5">Songs longer than this are left out of the library and the queue. The song that is playing is never taken away.</div>
       </div>
     </div>
     
@@ -795,8 +857,15 @@ body.sheet-open .sheet-wash{opacity:1}
           <input id="folderSearch" type="search" aria-label="Search folders" placeholder="Search folders…" oninput="searchFolderChoices(this.value)">
           <div id="folderPageSummary" aria-live="polite"></div>
         </div>
-        <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px">Music and video folders are both listed here. Switch a folder off and the songs and the videos in it are left out.</div>
-        <div id="folderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
+        <div style="font-size:11px;color:var(--m);line-height:1.5;margin-top:8px">Music and video folders are two separate lists, and each has its own switch. Turning the videos off in a folder leaves the songs in it alone.</div>
+        <div id="folderMusicSection" style="margin-top:12px">
+          <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎵 Music folders</span><span id="folderMusicSummary" class="mm-folder-group-count"></span></div>
+          <div id="folderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+        </div>
+        <div id="folderVideoSection" style="margin-top:14px">
+          <div class="mm-folder-group-head"><span class="mm-folder-group-title">🎬 Video folders</span><span id="folderVideoSummary" class="mm-folder-group-count"></span></div>
+          <div id="videoFolderChoices" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+        </div>
         <button type="button" class="btn btn-g mm-folder-more" id="folderShowMore" onclick="showMoreFolderChoices()" style="display:none;width:100%;justify-content:center;min-height:44px;margin-top:8px">Show more folders</button>
         <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" style="flex:1;justify-content:center;min-height:44px" onclick="applyFolderChoices()">Apply</button><button class="btn btn-g" style="min-height:44px" onclick="clearFolderFilter()">All on</button></div>
       </div>
@@ -827,7 +896,9 @@ const MMPrefs=(()=>{
     'mm.queueMode':'shuffleMode','mm.repeatMode':'repeatMode',
     'mm.lastView':'lastView','mm.lastFilter':'lastFilter',
     'mm.browseCollapsed':'browseCollapsed','mm.normalizationEnabled':'normalizationEnabled',
-    'mm.foldersCollapsed':'foldersCollapsed','mm.includeVideos':'includeVideo'
+    'mm.foldersCollapsed':'foldersCollapsed','mm.includeVideos':'includeVideo',
+    'mm.maxDurationEnabled':'maxDurationEnabled','mm.maxDurationSec':'maxDurationSec',
+    'mm.shuffleOrder':'shuffleOrder'
   };
   let snapshot=null;
   // The lists the user keeps, held in memory once they have been read.
@@ -1031,14 +1102,18 @@ const MMPrefs=(()=>{
     const snap=snapshot||{};
     return {
       excluded:Array.isArray(snap.excludedFolders)?snap.excludedFolders.slice():[],
-      included:Array.isArray(snap.includedFolders)?snap.includedFolders.slice():[]
+      included:Array.isArray(snap.includedFolders)?snap.includedFolders.slice():[],
+      excludedVideo:Array.isArray(snap.excludedVideoFolders)?snap.excludedVideoFolders.slice():[]
     };
   }
-  function setFolders(excluded,included){
+  function setFolders(excluded,included,excludedVideo){
     const b=bridge();
-    if(b){try{if(typeof b.setExcludedFolders==='function')b.setExcludedFolders(JSON.stringify(excluded||[]))}catch(e){}
-      try{if(typeof b.setIncludedFolders==='function')b.setIncludedFolders(JSON.stringify(included||[]))}catch(e){}}
-    if(snapshot){snapshot.excludedFolders=excluded||[];snapshot.includedFolders=included||[]}
+    if(b){
+      try{if(typeof b.setExcludedFolders==='function')b.setExcludedFolders(JSON.stringify(excluded||[]))}catch(e){}
+      try{if(typeof b.setIncludedFolders==='function')b.setIncludedFolders(JSON.stringify(included||[]))}catch(e){}
+      try{if(typeof b.setExcludedVideoFolders==='function')b.setExcludedVideoFolders(JSON.stringify(excludedVideo||[]))}catch(e){}
+    }
+    if(snapshot){snapshot.excludedFolders=excluded||[];snapshot.includedFolders=included||[];snapshot.excludedVideoFolders=excludedVideo||[]}
   }
 
   /* --- loudness normalisation --- */
@@ -1091,7 +1166,7 @@ const MMPrefs=(()=>{
 })();
 function setTheme(name){const aliases={ocean:'lagoon',violet:'orchid',ember:'honey'};name=aliases[name]||name;if(!MM_THEMES.includes(name))name='midnight';document.documentElement.dataset.theme=name;MMPrefs.setStr('mm.theme',name);document.querySelectorAll('[data-theme-choice]').forEach(b=>{const selected=b.dataset.themeChoice===name;b.setAttribute('aria-checked',selected?'true':'false');b.setAttribute('aria-pressed',selected?'true':'false')})}
 function syncSettingSwitch(id,key,fallback){const on=prefOn(key,fallback),el=document.getElementById(id);if(el){el.classList.toggle('on',on);el.setAttribute('aria-checked',on?'true':'false')}}
-function openSettings(){renderFolderChoices();syncSettingSwitch('guardToggle','mm.songGuard',true);syncSettingSwitch('strictFallbackToggle','mm.strictFallback',true);syncSettingSwitch('alwaysRecommendToggle','mm.alwaysRecommended',false);syncSettingSwitch('autoTransitionToggle','mm.autoTransitions',true);syncSettingSwitch('transitionLogToggle','mm.transitionLog',false);const slider=document.getElementById('transitionDuration');if(slider)slider.value=Number(localStorage.getItem('mm.transitionDuration')||3.2);setTransitionDuration(slider?.value||3.2);document.getElementById('settingsModal').classList.add('open');updateTransitionPill()}
+function openSettings(){renderFolderChoices();syncMaxDurationControl();syncShuffleOrderUI();syncSettingSwitch('guardToggle','mm.songGuard',true);syncSettingSwitch('strictFallbackToggle','mm.strictFallback',true);syncSettingSwitch('alwaysRecommendToggle','mm.alwaysRecommended',false);syncSettingSwitch('autoTransitionToggle','mm.autoTransitions',true);syncSettingSwitch('transitionLogToggle','mm.transitionLog',false);const slider=document.getElementById('transitionDuration');if(slider)slider.value=Number(localStorage.getItem('mm.transitionDuration')||3.2);setTransitionDuration(slider?.value||3.2);document.getElementById('settingsModal').classList.add('open');updateTransitionPill()}
 function togglePreference(key,el){el.classList.toggle('on');const on=el.classList.contains('on');el.setAttribute('aria-checked',on?'true':'false');MMPrefs.setBool(key,on);if(key==='mm.alwaysRecommended'&&on){MMPrefs.setBool('mm.autoTransitions',true);syncSettingSwitch('autoTransitionToggle','mm.autoTransitions',true)}else if(key==='mm.autoTransitions'&&!on&&prefOn('mm.alwaysRecommended',false)){MMPrefs.setBool('mm.alwaysRecommended',false);syncSettingSwitch('alwaysRecommendToggle','mm.alwaysRecommended',false)}updateTransitionPill()}
 function setTransitionDuration(value){const sec=Math.max(1,Math.min(8,Number(value)||3.2));MMPrefs.setNum('mm.transitionDuration',sec);const label=document.getElementById('transitionDurationLabel');if(label)label.textContent=sec.toFixed(1)+' s';updateTransitionPill()}
 function prefOn(key,fallback){return MMPrefs.bool(key,fallback)}
@@ -1312,6 +1387,8 @@ function syncVideosToggle(){
   btn.title=on?'Hide videos in the library':'Show videos in the library';
 }
 function handleAndroidBack(){
+  const search=document.getElementById('searchPanelBackdrop');
+  if(search&&search.classList.contains('open')){closeLibrarySearch();return true}
   const sheet=document.getElementById('playerSheet');if(sheet?.classList.contains('open')){closePlayerSheet();return true}
   const openBackdrops=[...document.querySelectorAll('.backdrop.open')];if(openBackdrops.length){const top=openBackdrops[openBackdrops.length-1];if(top.id==='settingsModal')closeSettings();else if(top.id==='saveModal')closeSave();else top.classList.remove('open');return true}
   const detail=document.getElementById('groupDetail');if(detail&&getComputedStyle(detail).display!=='none'){closeGroupDetail();return true}
@@ -1319,19 +1396,174 @@ function handleAndroidBack(){
   const current=document.querySelector('.view.active')?.id?.replace('view-','');if(current==='library'){switchView('home',true);return true}if(current==='mixes'||current==='playlists'||current==='liked'){switchView('library',true);return true}
   return false;
 }
-/* SEARCH - unified */
+/* SEARCH - one compact panel over the page */
 let searchQ='';
-function openLibrarySearch(){switchView('library');document.getElementById('librarySearch').focus()}
+/**
+ * The button the search was opened from, so that the focus can go back to
+ * it when the panel closes.
+ */
+let _searchReturnFocus=null;
+/**
+ * The songs the search found.
+ */
+let _searchResults=[];
+/**
+ * Which of the songs the search found is under the keyboard.
+ */
+let _searchActive=-1;
 let _searchTimer=null;
+/**
+ * Opens the search.
+ *
+ * <p>The search is a panel over the page rather than a field that is always
+ * on screen.  A field that is always there takes room that the library
+ * needs, and it leaves the library filtered after a choice, so that the
+ * person has to clear it by hand before anything else can be reached.
+ */
+function openLibrarySearch(){
+  switchView('library');
+  const backdrop=document.getElementById('searchPanelBackdrop');
+  if(!backdrop)return;
+  _searchReturnFocus=document.activeElement;
+  backdrop.classList.add('open');
+  const field=document.getElementById('librarySearch');
+  if(field){field.value=searchQ||'';field.focus();field.select()}
+  renderSearchResults();
+}
+/**
+ * Closes the search and leaves the library whole.
+ *
+ * <p>The query is cleared, so that the library behind the panel is not
+ * filtered any more.  The tab that was chosen is still the tab that is
+ * shown.
+ */
+function closeLibrarySearch(){
+  const backdrop=document.getElementById('searchPanelBackdrop');
+  if(backdrop)backdrop.classList.remove('open');
+  clearLibrarySearch(true);
+  if(_searchReturnFocus&&typeof _searchReturnFocus.focus==='function'){
+    try{_searchReturnFocus.focus()}catch(e){}
+  }
+  _searchReturnFocus=null;
+}
+/**
+ * Clears the query.
+ *
+ * @param keepPanel true when the panel is to stay open
+ */
+function clearLibrarySearch(keepPanel){
+  searchQ='';
+  _searchResults=[];
+  _searchActive=-1;
+  const field=document.getElementById('librarySearch');
+  if(field&&field.value)field.value='';
+  const clear=document.getElementById('librarySearchClear');
+  if(clear)clear.classList.remove('visible');
+  const count=document.getElementById('librarySearchCount');
+  if(count)count.textContent='';
+  const list=document.getElementById('librarySearchResults');
+  if(list)list.innerHTML='';
+  // The library is whole again.
+  try{applyLibraryFilters()}catch(e){}
+  if(!keepPanel){
+    const backdrop=document.getElementById('searchPanelBackdrop');
+    if(backdrop)backdrop.classList.remove('open');
+  }
+}
+/**
+ * The songs the search found, in the order they are shown.
+ *
+ * @param q what the person typed
+ * @return the songs that match
+ */
+function searchMatches(q){
+  const needle=String(q||'').toLowerCase().trim();
+  const tracks=(window._libTracks||[]).filter(matchesFolderFilter).filter(matchesDurationFilter);
+  if(!needle)return tracks;
+  return tracks.filter(t=>[t.title,t.artist,t.album,t.genre,t.path].some(x=>String(x||'').toLowerCase().includes(needle)));
+}
+/**
+ * Draws the songs the search found.
+ */
+function renderSearchResults(){
+  const list=document.getElementById('librarySearchResults');
+  const count=document.getElementById('librarySearchCount');
+  const clear=document.getElementById('librarySearchClear');
+  if(!list)return;
+  if(clear)clear.classList.toggle('visible',!!searchQ);
+  _searchResults=searchMatches(searchQ);
+  _searchActive=-1;
+  if(count){
+    count.textContent=searchQ
+      ? (_searchResults.length?(_searchResults.length+' '+( _searchResults.length===1?'result':'results')):'No matches')
+      : '';
+  }
+  if(!_searchResults.length){
+    list.innerHTML=searchQ?'<li class="mm-search-empty" role="presentation">No matches</li>':'';
+    return;
+  }
+  list.innerHTML=_searchResults.map((t,i)=>{
+    const art=artFor(t);
+    const video=t.isVideo?'<span class="mm-search-badge">Video</span>':'';
+    return `<li role="option" tabindex="0" aria-selected="false" data-search-index="${i}" onclick="chooseSearchResult(${i})" onkeydown="onSearchResultKey(event,${i})"><span class="mm-search-art">${art?`<img src="${escHtml(art)}" alt="" onerror="this.replaceWith(document.createTextNode('\u266b'))">`:'\u266b'}</span><span class="mm-search-copy"><span class="mm-search-title">${escHtml(t.title||'Untitled')}</span><span class="mm-search-artist">${escHtml(t.artist||'Unknown artist')}</span></span>${video}</li>`;
+  }).join('');
+}
+/**
+ * Chooses one of the songs the search found.
+ *
+ * <p>The song is played the way it is played from the library, the panel
+ * closes and the library is whole again.
+ *
+ * @param i which of the songs
+ */
+function chooseSearchResult(i){
+  const selected=_searchResults[i];
+  if(!selected)return;
+  const list=[..._searchResults];
+  closeLibrarySearch();
+  buildQueueFrom(list,false,true);
+  const idx=_queueTracks.findIndex(t=>String(t.id)===String(selected.id));
+  playAtIndex(Math.max(0,idx));
+}
+/**
+ * The keys of the search field.
+ */
+function onSearchKey(event){
+  if(event.key==='Escape'){event.preventDefault();closeLibrarySearch();return}
+  if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
+  event.preventDefault();
+  if(!_searchResults.length)return;
+  const step=event.key==='ArrowDown'?1:-1;
+  _searchActive=(_searchActive+step+_searchResults.length)%_searchResults.length;
+  const rows=[...document.querySelectorAll('#librarySearchResults [data-search-index]')];
+  rows.forEach((row,index)=>{
+    const on=index===_searchActive;
+    row.setAttribute('aria-selected',on?'true':'false');
+    if(on)row.focus();
+  });
+}
+/**
+ * The keys of a row of results.
+ */
+function onSearchResultKey(event,i){
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseSearchResult(i);return}
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+    event.preventDefault();
+    const rows=[...document.querySelectorAll('#librarySearchResults [data-search-index]')];
+    const step=event.key==='ArrowDown'?1:-1;
+    const next=(i+step+rows.length)%rows.length;
+    if(rows[next])rows[next].focus();
+  }
+}
 function onSearch(q){
   searchQ=(q||'').toLowerCase().trim();
-  const navSearch=document.getElementById('librarySearch');if(navSearch)navSearch.value=q;
-  const lib=document.getElementById('librarySearch'); if(lib && lib.value!==q) lib.value=q;
+  const field=document.getElementById('librarySearch');
+  if(field&&field.value!==q)field.value=q;
   // The list is drawn once the typing has settled.  It was drawn on every
   // letter, and each drawing walks the whole library and rebuilds every
   // row, so a long word froze the phone for as long as it was typed.
   if(_searchTimer)clearTimeout(_searchTimer);
-  _searchTimer=setTimeout(()=>{_searchTimer=null;applyLibraryFilters();},130);
+  _searchTimer=setTimeout(()=>{_searchTimer=null;renderSearchResults();},130);
 }
 function applyLibraryFilters(){
   const active=document.querySelector('#libraryTabs .tab.active');
@@ -1383,7 +1615,77 @@ function firstArt(list){
 function matchesFolderFilter(track){
   const path=normaliseFolderPath(track&&track.path);
   if(!path)return true;
-  return !folderIsOff(path);
+  // A video is held to the video switch and a song to the music switch.
+  // The two are apart, so turning the videos off in a folder leaves the
+  // songs in that folder alone.
+  return track&&track.isVideo?!videoFolderIsOff(path):!folderIsOff(path);
+}
+/**
+ * How long a song may be, in seconds, when the limit is switched on.
+ *
+ * <p>The owner asked for a limit with six minutes as the threshold, so
+ * six minutes is what the control starts on.
+ */
+function maxDurationSeconds(){
+  const n=Number(MMPrefs.num('mm.maxDurationSec',360));
+  return Number.isFinite(n)&&n>0?Math.round(n):360;
+}
+/**
+ * Whether the limit is switched on.
+ */
+function maxDurationEnabled(){
+  return !!MMPrefs.bool('mm.maxDurationEnabled',false);
+}
+/**
+ * The length of a song, in milliseconds.
+ *
+ * <p>A song whose length is not known is not hidden.  A missing number is
+ * not a long song.
+ */
+function trackDurationMs(track){
+  if(!track)return 0;
+  const ms=Number(track.duration||0);
+  if(Number.isFinite(ms)&&ms>0)return ms;
+  const sec=Number(track.durationSec||0);
+  if(Number.isFinite(sec)&&sec>0)return sec*1000;
+  return 0;
+}
+/**
+ * Whether a track is the one that is playing now.
+ *
+ * <p>The song that is playing is never taken away by the limit.  A person
+ * who sets a limit of six minutes does not mean that the long song they
+ * are listening to has to stop in the middle.
+ *
+ * @param track the track
+ * @return true when this is the song that is playing
+ */
+function isCurrentTrack(track){
+  if(!track)return false;
+  const current=_queueTracks[_currentIndex];
+  if(!current)return false;
+  if(track===current)return true;
+  const id=track.id;
+  if(id==null||current.id==null)return false;
+  return String(id)===String(current.id);
+}
+/**
+ * Whether a song is short enough to stay in the library.
+ *
+ * <p>Only songs are held to the limit.  A video is as long as it needs to
+ * be, and the person asked for a limit on the length of a song.
+ *
+ * <p>The song that is playing is never taken away by this.
+ */
+function matchesDurationFilter(track){
+  if(!maxDurationEnabled())return true;
+  if(!track)return true;
+  if(track.isVideo)return true;
+  const ms=trackDurationMs(track);
+  if(!ms)return true;
+  if(ms<=maxDurationSeconds()*1000)return true;
+  // The song that is playing stays, even when it is longer than the limit.
+  return isCurrentTrack(track);
 }
 /**
  * A path in one shape, so two paths can be compared.
@@ -1404,52 +1706,82 @@ function filterLibrary(filter, el, silent){
   }
   // The filter the user last chose is kept.
   if(!silent)try{MMPrefs.setStr('mm.lastFilter',filter||'all')}catch(e){}
-  const q=(document.getElementById('librarySearch')?.value||'').toLowerCase().trim();
-  let tracks=(window._libTracks||[]).filter(matchesFolderFilter);
+  // The search does not filter the library.  The results live in the search
+  // panel, and the panel is gone the moment a result is chosen, so the
+  // library behind it is always whole.
+  let tracks=(window._libTracks||[]).filter(matchesFolderFilter).filter(matchesDurationFilter);
   if(filter==='fav') tracks=tracks.filter(t=>isFavorite(t));
   if(filter==='most'){
     const order=new Map(MMPrefs.topPlayedIds(100).map((id,i)=>[String(id),i]));
     tracks=tracks.filter(t=>order.has(String(t.id))).sort((a,b)=>order.get(String(a.id))-order.get(String(b.id)));
   }
-  if(q) tracks=tracks.filter(t=>[t.title,t.artist,t.album,t.genre,t.path].some(x=>String(x||'').toLowerCase().includes(q)));
   // The sort belongs to the song list, so it is only shown there.
   const sortBox=document.getElementById('librarySort'); if(sortBox) sortBox.style.display=filter==='all'||filter==='fav'||filter==='most'?'':'none';
   const empty=document.getElementById('libraryEmptyFiltered'); const grid=document.getElementById('libraryGrid');
-  if(!tracks.length){empty.textContent=filter==='fav'?'No liked songs yet. Tap the heart on any song to add it here.':q?'No matches. Try another search.':'Nothing to show here yet.';empty.style.display='block';grid.innerHTML='';grid.dataset.songListKey='';grid.dataset.groupKey='';grid.dataset.likedKey='';return;} empty.style.display='none'; window._visibleLibraryTracks=tracks;if(!silent||previousFilter!==filter)window._visibleLibraryLimit=100;else window._visibleLibraryLimit=Math.max(100,Number(window._visibleLibraryLimit)||100);
+  if(!tracks.length){empty.textContent=filter==='fav'?'No liked songs yet. Tap the heart on any song to add it here.':'Nothing to show here yet.';empty.style.display='block';grid.innerHTML='';grid.dataset.songListKey='';grid.dataset.groupKey='';grid.dataset.likedKey='';return;} empty.style.display='none'; window._visibleLibraryTracks=tracks;if(!silent||previousFilter!==filter)window._visibleLibraryLimit=100;else window._visibleLibraryLimit=Math.max(100,Number(window._visibleLibraryLimit)||100);
   if(filter==='all'||filter==='fav'||filter==='most') renderLibraryFiltered(tracks); else renderGrouped(tracks,filter);
+}
+/**
+ * The videos of the library, kept apart from the songs.
+ *
+ * <p>A video is not a song with a strange title.  When the library is
+ * grouped by album or by artist, a video in the same album as the songs
+ * would change the count of that album, and a video without a genre
+ * would land in "Unknown" and be lost among the recordings that have no
+ * genre either.
+ *
+ * <p>The videos are therefore drawn as their own group, after the groups
+ * of songs.  A folder keeps its videos, because a folder is a place and
+ * a video is in the place it was saved in.
+ *
+ * @param tracks the songs and the videos of the library
+ * @param mode how the library is grouped
+ * @return the songs, and the videos that belong to none of the groups
+ */
+function splitVideos(tracks,mode){
+  if(mode==='folder')return {songs:tracks,videos:[]};
+  const videos=[],songs=[];
+  for(const t of tracks)(t&&t.isVideo?videos:songs).push(t);
+  return {songs:songs,videos:videos};
 }
 function renderGrouped(tracks, mode){
   const grid=document.getElementById('libraryGrid');
+  const split=splitVideos(tracks,mode);
   let groups;
-  if(mode==='album') groups=groupBy(tracks,t=>t.album);
-  else if(mode==='artist') groups=groupBy(tracks,t=>t.artist);
-  else if(mode==='genre') groups=groupBy(tracks,t=>t.genre||'Unknown');
-  else if(mode==='folder') groups=groupBy(tracks,t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')||'Unknown');
-  else groups=groupBy(tracks,t=>t.favorite?'Favorites':'');
+  if(mode==='album') groups=groupBy(split.songs,t=>t.album);
+  else if(mode==='artist') groups=groupBy(split.songs,t=>t.artist);
+  else if(mode==='genre') groups=groupBy(split.songs,t=>t.genre||'Unknown');
+  else if(mode==='folder') groups=groupBy(split.songs,t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')||'Unknown');
+  else groups=groupBy(split.songs,t=>t.favorite?'Favorites':'');
   const entries=[...groups.entries()].sort((a,b)=>MM_LIBRARY_COLLATOR.compare(mode==='folder'?getFolderName(a[0]):a[0],mode==='folder'?getFolderName(b[0]):b[0]));
   const limit=Math.max(100,Number(window._visibleLibraryLimit)||100),shown=entries.slice(0,limit);
   // The groups are the same as the last time round, so there is nothing to
   // draw again.  Drawing them again asked the phone for every picture again.
-  const groupKey=mode+'|'+limit+'|'+entries.map(e=>e[0]+':'+e[1].length).join('~');
+  const groupKey=mode+'|'+limit+'|'+entries.map(e=>e[0]+':'+e[1].length).join('~')+'|v:'+split.videos.length;
   if(grid.dataset.groupKey===groupKey)return;
   grid.dataset.groupKey=groupKey;
   // The view really changes, so the key of the song list is let go of.
   grid.dataset.songListKey='';grid.dataset.likedKey='';
   const more=entries.length>shown.length?`<button class="btn btn-g mm-show-more" style="grid-column:1/-1;width:100%;justify-content:center;min-height:48px;margin:12px 0" onclick="showMoreLibrary()">Show more · ${entries.length-shown.length} remaining</button>`:'';
+  // The videos are a group of their own, in every way of grouping.  They
+  // are drawn first, so that they are where the thumb expects them.
+  const videoGroup=split.videos.length
+    ? `<div class="row mm-video-group" role="button" tabindex="0" onclick="openGroupDetail('video','')" style="grid-column:1/-1;margin-bottom:8px"><div class="row-art">\u{1F3AC}</div><div style="flex:1;min-width:0"><div class="title">Videos</div><div class="meta">${split.videos.length} ${split.videos.length===1?'video':'videos'}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">\u203A</span></div>`
+    : '';
   if(mode==='album'){
     // The albums are a wall of covers, the way the reference shows them.
     grid.className='grid';
-    grid.innerHTML=shown.map(([name,list])=>{const t=list[0],art=firstArt(list);return `<div class="album-card" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(name)}')"><div class="album-art">${art?`<img loading="lazy" src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='♫'">`:'<span class="album-fallback">♫</span>'}</div><div class="title">${escHtml(name)}</div><div class="meta">${escHtml(t.artist||'Unknown')} · ${list.length} ${list.length===1?'track':'tracks'}</div></div>`}).join('')+more;
+    grid.innerHTML=videoGroup+shown.map(([name,list])=>{const t=list[0],art=firstArt(list);return `<div class="album-card" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(name)}')"><div class="album-art">${art?`<img loading="lazy" src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='♫'">`:'<span class="album-fallback">♫</span>'}</div><div class="title">${escHtml(name)}</div><div class="meta">${escHtml(t.artist||'Unknown')} · ${list.length} ${list.length===1?'track':'tracks'}</div></div>`}).join('')+more;
     return;
   }
   // The artists, the genres and the folders are a list, with a picture that
   // says what the row is.  An artist has a round picture, a folder has a
   // folder, the way the reference shows them.
   grid.className='group-list';
-  grid.innerHTML=shown.map(([key,list])=>{const name=mode==='folder'?getFolderName(key):key;const first=list[0]||{};const art=mode==='folder'?'':firstArt(list);const albumSet=mode==='artist'?new Set(list.map(t=>t.album||'Unknown')):null;const sub=mode==='folder'?key:(mode==='artist'?`${albumSet.size} ${albumSet.size===1?'album':'albums'} · ${list.length} ${list.length===1?'track':'tracks'}`:`${list.length} ${list.length===1?'track':'tracks'}`);const artClass=mode==='folder'?' folder':(mode==='artist'?' round':'');const artBody=mode==='folder'?'📁':(art?`<img src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='♫'">`:'♫');return `<div class="row" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(key)}')"><div class="row-art${artClass}">${artBody}</div><div style="flex:1;min-width:0"><div class="title">${escHtml(name)}</div><div class="${mode==='folder'?'folder-path':'meta'}">${escHtml(sub)}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">›</span></div>`}).join('')+more;
+  grid.innerHTML=videoGroup+shown.map(([key,list])=>{const name=mode==='folder'?getFolderName(key):key;const first=list[0]||{};const art=mode==='folder'?'':firstArt(list);const albumSet=mode==='artist'?new Set(list.map(t=>t.album||'Unknown')):null;const sub=mode==='folder'?key:(mode==='artist'?`${albumSet.size} ${albumSet.size===1?'album':'albums'} · ${list.length} ${list.length===1?'track':'tracks'}`:`${list.length} ${list.length===1?'track':'tracks'}`);const artClass=mode==='folder'?' folder':(mode==='artist'?' round':'');const artBody=mode==='folder'?'📁':(art?`<img src="${escHtml(art)}" onerror="this.style.display='none';this.parentNode.textContent='♫'">`:'♫');return `<div class="row" role="button" tabindex="0" onclick="openGroupDetail('${mode}','${encAttr(key)}')"><div class="row-art${artClass}">${artBody}</div><div style="flex:1;min-width:0"><div class="title">${escHtml(name)}</div><div class="${mode==='folder'?'folder-path':'meta'}">${escHtml(sub)}</div></div><span style="color:var(--m);font-size:22px;padding:0 8px">›</span></div>`}).join('')+more;
 }
-function tracksForGroup(mode,name){const store=(window._libTracks||window._visibleLibraryTracks||[]).filter(matchesFolderFilter);if(mode==='album')return store.filter(t=>(t.album||'Unknown')===name);if(mode==='artist')return store.filter(t=>(t.artist||'Unknown')===name);if(mode==='genre')return store.filter(t=>(t.genre||'Unknown')===name);if(mode==='folder')return store.filter(t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')===name);return store;}
-function openGroupDetail(mode,encoded){const name=decodeURIComponent(encoded),list=tracksForGroup(mode,name);if(!list.length)return;window._visibleLibraryTracks=list;const section=document.getElementById('groupDetail'),grid=document.getElementById('libraryGrid');grid.style.display='none';document.getElementById('libraryTabsWrap').style.display='none';document.querySelector('.lib-bar').style.display='none';document.getElementById('libraryEmptyFiltered').style.display='none';section.style.display='block';const t=list[0],art=firstArt(list);section.innerHTML=`<button class=\"btn btn-g\" onclick=\"closeGroupDetail()\">‹ Back to library</button><div class=\"detail-head\" style=\"margin-top:16px\">${art?`<img class=\"detail-art\" src=\"${escHtml(art)}\" alt=\"\">`:`<div class=\"detail-art\" style=\"display:grid;place-items:center;font-size:24px\">♫</div>`}<div><h3>${escHtml(mode==='folder'?getFolderName(name):name)}</h3><div class=\"meta\">${list.length} ${list.length===1?'track':'tracks'}${mode==='folder'?` · ${escHtml(name)}`:''}</div></div></div><div class=\"actions\"><button class=\"btn btn-p\" onclick=\"playGroupNow()\">▶ Play</button><button class=\"btn btn-g\" onclick=\"shuffleGroupNow()\">Shuffle</button></div><div id=\"detailTracks\" class=\"track-list\"></div>`;document.getElementById('detailTracks').innerHTML=list.map((tr,i)=>`<div class=\"track-row\">${artFor(tr)?`<img class=\"art\" src=\"${escHtml(artFor(tr))}\" alt=\"\" onerror=\"this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'♫'}))\">`:`<div class=\"art-placeholder\">♫</div>`}<div class=\"track-copy\" onclick=\"playDetailTrack(${i})\"><div class=\"track-title\">${escHtml(tr.title||'Untitled')}</div><div class=\"track-artist\">${escHtml(tr.artist||'Unknown')}</div></div><button class=\"more\" aria-label=\"More actions\" onclick=\"openTrackMenu(${i})\">⋮</button></div>`).join('');window._detailMode=mode;window._detailName=name;}
+function tracksForGroup(mode,name){const store=(window._libTracks||window._visibleLibraryTracks||[]).filter(matchesFolderFilter).filter(matchesDurationFilter);if(mode==='video')return store.filter(t=>!!t.isVideo);if(mode==='album')return store.filter(t=>(t.album||'Unknown')===name);if(mode==='artist')return store.filter(t=>(t.artist||'Unknown')===name);if(mode==='genre')return store.filter(t=>(t.genre||'Unknown')===name);if(mode==='folder')return store.filter(t=>String(t.path||'Unknown').replace(/\\/g,'/').split('/').filter(Boolean).slice(0,-1).join('/')===name);return store;}
+function openGroupDetail(mode,encoded){const name=decodeURIComponent(encoded),list=tracksForGroup(mode,name);if(!list.length)return;window._visibleLibraryTracks=list;const section=document.getElementById('groupDetail'),grid=document.getElementById('libraryGrid');grid.style.display='none';document.getElementById('libraryTabsWrap').style.display='none';document.querySelector('.lib-bar').style.display='none';document.getElementById('libraryEmptyFiltered').style.display='none';section.style.display='block';const t=list[0],art=firstArt(list);section.innerHTML=`<button class=\"btn btn-g\" onclick=\"closeGroupDetail()\">‹ Back to library</button><div class=\"detail-head\" style=\"margin-top:16px\">${art?`<img class=\"detail-art\" src=\"${escHtml(art)}\" alt=\"\">`:`<div class=\"detail-art\" style=\"display:grid;place-items:center;font-size:24px\">♫</div>`}<div><h3>${escHtml(mode==='video'?'Videos':(mode==='folder'?getFolderName(name):name))}</h3><div class=\"meta\">${list.length} ${list.length===1?(mode==='video'?'video':'track'):(mode==='video'?'videos':'tracks')}${mode==='folder'?` · ${escHtml(name)}`:''}</div></div></div><div class=\"actions\"><button class=\"btn btn-p\" onclick=\"playGroupNow()\">▶ Play</button><button class=\"btn btn-g\" onclick=\"shuffleGroupNow()\">Shuffle</button></div><div id=\"detailTracks\" class=\"track-list\"></div>`;document.getElementById('detailTracks').innerHTML=list.map((tr,i)=>`<div class=\"track-row\">${artFor(tr)?`<img class=\"art\" src=\"${escHtml(artFor(tr))}\" alt=\"\" onerror=\"this.replaceWith(Object.assign(document.createElement('div'),{className:'art-placeholder',textContent:'♫'}))\">`:`<div class=\"art-placeholder\">♫</div>`}<div class=\"track-copy\" onclick=\"playDetailTrack(${i})\"><div class=\"track-title\">${escHtml(tr.title||'Untitled')}</div><div class=\"track-artist\">${escHtml(tr.artist||'Unknown')}</div></div><button class=\"more\" aria-label=\"More actions\" onclick=\"openTrackMenu(${i})\">⋮</button></div>`).join('');window._detailMode=mode;window._detailName=name;}
 function closeGroupDetail(){document.getElementById('groupDetail').style.display='none';document.getElementById('libraryGrid').style.display='';document.getElementById('libraryTabsWrap').style.display='';document.querySelector('.lib-bar').style.display='';filterLibrary(document.querySelector('#libraryTabs .tab.active')?.dataset.filter||'all');}
 function playGroupNow(){const list=tracksForGroup(window._detailMode,window._detailName);buildQueueFrom(list,false,true);playAtIndex(0);}
 function shuffleGroupNow(){const list=tracksForGroup(window._detailMode,window._detailName);if(!list.length)return;setQueueModeSilent('SHUFFLE');buildQueueFrom(list,false,true);playAtIndex(0);}
@@ -1745,7 +2077,7 @@ function collectionPlay(tracks,index=0,shuffle=false){
   _queueOrder=natural.slice();
   // A shuffle starts at a random song, not at the first one and not at the
   // song that was playing before.
-  const items=shuffle?shuffleList(natural):natural;
+  const items=shuffle?planShuffle(natural):natural;
   _queueTracks=items;
   _currentIndex=shuffle?0:Math.max(0,Math.min(index,items.length-1));
   setQueueModeSilent(shuffle?'SHUFFLE':'SEQUENTIAL');
@@ -2346,6 +2678,78 @@ function shuffleList(list){
   for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
   return out;
 }
+/**
+ * The order of a shuffle.
+ *
+ * <p>The shuffle is worked out rather than thrown: the artists are kept
+ * apart, the energy rises and falls, the songs that have not been heard
+ * come first, and the key and the tempo fit where they were measured.  The
+ * plan is made once and does not move while the song plays.
+ *
+ * <p>Every shuffle is a new plan, so the shuffle starts on a new song.  The
+ * seed is the only thing that changes, and it is the app that changes it:
+ * the planner itself keeps to the seed it is given, so the same plan can
+ * be made again.
+ *
+ * @param list the songs to order
+ * @param current the song that is playing, when there is one
+ * @return the order the songs are to be played in
+ */
+/**
+ * How the shuffle decides the order.
+ *
+ * <p>"Planned" is the order worked out from what is known about the songs:
+ * the artists are kept apart, the energy rises and falls, the songs that
+ * have not been heard come first.  "Random" is every song as likely as any
+ * other to come next.
+ *
+ * @return 'planned' or 'random'
+ */
+function shuffleOrder(){return MMPrefs.str('mm.shuffleOrder','planned')==='random'?'random':'planned'}
+/**
+ * Chooses how the shuffle decides the order.
+ *
+ * @param value 'planned' or 'random'
+ */
+function setShuffleOrder(value){
+  const order=value==='random'?'random':'planned';
+  MMPrefs.setStr('mm.shuffleOrder',order);
+  syncShuffleOrderUI();
+  toast(order==='planned'?'The shuffle is planned':'The shuffle is left to chance');
+}
+/**
+ * Shows the choice that is in force.
+ */
+function syncShuffleOrderUI(){
+  const order=shuffleOrder();
+  document.querySelectorAll('#shuffleOrderChoices [data-shuffle-order]').forEach(button=>{
+    const on=button.dataset.shuffleOrder===order;
+    button.classList.toggle('on',on);
+    button.setAttribute('aria-pressed',on?'true':'false');
+    button.setAttribute('aria-checked',on?'true':'false');
+  });
+  const summary=document.getElementById('shuffleOrderSummary');
+  if(summary)summary.textContent=order==='planned'
+    ? 'The order is worked out: the artists are kept apart, the energy rises and falls, and the songs you have not heard come first.'
+    : 'Every song is as likely as any other to come next.';
+}
+let _flowSeed=0;
+function planShuffle(list,current){
+  const songs=Array.isArray(list)?list:[];
+  if(songs.length<2)return songs.slice();
+  // The person can ask for the plain random order instead.
+  if(shuffleOrder()!=='planned')return shuffleList(songs);
+  if(!window.MixMindFlowShuffle)return shuffleList(songs);
+  try{
+    const seed=((Date.now()%2147483647)+((++_flowSeed)*2654435761))>>>0;
+    const held=(current&&!songs.some(t=>String(t.id)===String(current.id)))?[current].concat(songs):songs;
+    const plan=window.MixMindFlowShuffle.buildPlan(held,{seed:seed,start:current||null});
+    if(plan&&Array.isArray(plan.order)&&plan.order.length===held.length){
+      return held.length>songs.length?plan.order.slice(1):plan.order;
+    }
+  }catch(e){}
+  return shuffleList(songs);
+}
 const REPEAT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4V7H6a3 3 0 0 0-3 3v1M7 22l-4-4 4-4v3h11a3 3 0 0 0 3-3v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',REPEAT_ONE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4V7H6a3 3 0 0 0-3 3v1M7 22l-4-4 4-4v3h11a3 3 0 0 0 3-3v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/><text x="12" y="15" text-anchor="middle" font-size="8" font-weight="800" fill="currentColor">1</text></svg>';
 function updateTransportModeButtons(){const sh=_queueMode==='SHUFFLE';for(const id of ['miniShuffleBtn','sheetShuffleBtn']){const b=document.getElementById(id);if(b){b.classList.toggle('on',sh);b.setAttribute('aria-pressed',sh?'true':'false');b.setAttribute('aria-label',sh?'Shuffle on':'Shuffle off');b.title=sh?'Shuffle on':'Shuffle off'}}const label=_repeatMode==='ONE'?'Repeat track':_repeatMode==='ALL'?'Repeat queue':'Repeat off',icon=_repeatMode==='ONE'?REPEAT_ONE_ICON:REPEAT_ICON;for(const id of ['repeatModeBtn','miniRepeatBtn','sheetRepeatBtn']){const b=document.getElementById(id);if(!b)continue;b.innerHTML=id==='repeatModeBtn'?icon+' '+label:icon;b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',_repeatMode==='OFF'?'false':'true');b.classList.toggle('on',_repeatMode!=='OFF')}}
 function updateRepeatModeButton(){updateTransportModeButtons()}
@@ -2443,6 +2847,14 @@ function deleteRecipeByName(key){
 }
 try{const phases=MMPrefs.keepJsonRead('mm.vibePhases',[]);if(Array.isArray(phases)&&phases.length)phases.forEach(p=>addVibePhase(p.vibe,p.minutes));else{addVibePhase('Warm-up',15);addVibePhase('Groove',30);addVibePhase('Lift',15)}renderVibeRecipes()}catch(e){addVibePhase('Groove',20)}
 let _folderOff=[], _folderOffSetCacheRef=null, _folderOffSetCache=null, _history=[]; let _queueExpanded=false; let _nativeFolders=[];
+/**
+ * The folders whose videos are switched off.
+ *
+ * <p>The music and the videos of a folder are two separate switches, so
+ * the choice about the videos is kept in a list of its own.  A folder
+ * that is switched off entirely is in both lists.
+ */
+let _videoFolderOff=[];
 try{ _history=MMPrefs.keepJsonRead('mm.history',[]); if(!Array.isArray(_history))_history=[]; }catch(e){}
 function updateHistoryCount(){ const el=document.getElementById('historyCount'); if(el) el.textContent='History '+_history.length; renderMixes(); }
 updateHistoryCount();
@@ -2485,7 +2897,7 @@ function reorderQueueForMode(was,mode){
   if(mode==='SHUFFLE'){
     if(was==='SHUFFLE')return;
     const before=_queueTracks.slice(0,_currentIndex);
-    const after=shuffleList(_queueTracks.slice(_currentIndex+1));
+    const after=planShuffle(_queueTracks.slice(_currentIndex+1),current);
     _queueTracks=before.concat(current?[current]:[],after);
     _currentIndex=before.length;
   }else if(was==='SHUFFLE'){
@@ -2534,7 +2946,7 @@ function buildHarmonicWalk(tracks,current,engine){
   return out;
 }
 function buildQueueFrom(tracks,preservePlayback=true,skipNativeSync=false){
-  let filtered=tracks.filter(matchesFolderFilter);
+  let filtered=tracks.filter(matchesFolderFilter).filter(matchesDurationFilter);
   const previousCurrent=_queueTracks[_currentIndex]||null;
   if(window.MixMindEverywhere) filtered=filtered.map(tr=> window.MixMindEverywhere.enrich({...tr}));
   // The order the songs were chosen in is kept, so that turning the
@@ -2546,7 +2958,7 @@ function buildQueueFrom(tracks,preservePlayback=true,skipNativeSync=false){
     // The person has chosen something to play, so the first song is a
     // random one.  It used to be the song that happened to be playing
     // before, which is why the shuffle looked as though it did nothing.
-    _queueTracks=shuffleList(filtered);
+    _queueTracks=planShuffle(filtered);
   } else if(_queueMode==='HARMONIC_WALK' && filtered.length>1 && window.MixMindEverywhere){
     _queueTracks=buildHarmonicWalk(filtered,previousCurrent,window.MixMindEverywhere);
   } else {
@@ -2705,7 +3117,20 @@ function nativeQueuePayload(){return JSON.stringify(_queueTracks.map(t=>({id:t.i
  */
 function queueSignature(){return _queueTracks.length+':'+_queueTracks.map(t=>String(t?.id??'')).join(',')}
 function nativeQueueInSync(){return !!window._nativeQueueSignature&&window._nativeQueueSignature===queueSignature()}
-function syncQueueNative(preservePlayback=true){try{if(!window.AndroidBridge||typeof AndroidBridge.setQueue!=='function')return;const playing=typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative();const pos=typeof AndroidBridge.getPositionMs==='function'?AndroidBridge.getPositionMs():0;let currentId=null;try{const cur=JSON.parse(AndroidBridge.getCurrentTrackJson());currentId=cur.id}catch(_){}const found=currentId==null?-1:_queueTracks.findIndex(t=>String(t.id)===String(currentId));const target=found>=0?found:Math.min(_currentIndex,Math.max(0,_queueTracks.length-1));_currentIndex=target;if(playing)AndroidBridge.pauseTransport();AndroidBridge.setQueue(nativeQueuePayload());window._nativeQueueSignature=queueSignature();window._lastQueueSent=_queueTracks.length>0;if(_queueTracks.length&&typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(target);if(_queueTracks.length&&preservePlayback&&playing){AndroidBridge.playAt(Math.min(target,_queueTracks.length-1));if(pos>0)AndroidBridge.seekToMs(pos)}else if(!playing&&typeof AndroidBridge.pauseTransport==='function')AndroidBridge.pauseTransport();AndroidBridge.saveQueueState();updateTransitionPill();}catch(e){console.error('Queue update failed',e)}}
+/**
+ * Puts the queue in place on the phone, without stopping the song.
+ *
+ * <p>The queue is put in place again for a lot of small reasons: the
+ * library is read again, a choice is changed, the person has asked for
+ * something else.  The old way paused the song, put the new queue in
+ * place and began the song again, so that changing a setting put the
+ * song back at its start, and so did coming back to the app.
+ *
+ * <p>The phone now keeps the song that is playing when that song is
+ * still in the new queue.  Only when the song is gone is the new queue
+ * started, and then it starts where the person was.
+ */
+function syncQueueNative(preservePlayback=true){try{if(!window.AndroidBridge||typeof AndroidBridge.setQueue!=='function')return;const playing=typeof AndroidBridge.isPlayingNative==='function'&&AndroidBridge.isPlayingNative();const pos=typeof AndroidBridge.getPositionMs==='function'?AndroidBridge.getPositionMs():0;let currentId=null;try{const cur=JSON.parse(AndroidBridge.getCurrentTrackJson());currentId=cur&&cur.id}catch(_){}const found=currentId==null?-1:_queueTracks.findIndex(t=>String(t.id)===String(currentId));const target=found>=0?found:Math.min(_currentIndex,Math.max(0,_queueTracks.length-1));_currentIndex=target;AndroidBridge.setQueue(nativeQueuePayload());window._nativeQueueSignature=queueSignature();window._lastQueueSent=_queueTracks.length>0;if(_queueTracks.length&&found<0){if(typeof AndroidBridge.setQueueCursor==='function')AndroidBridge.setQueueCursor(target);if(preservePlayback&&playing){AndroidBridge.playAt(Math.min(target,_queueTracks.length-1));if(pos>0)AndroidBridge.seekToMs(pos)}}AndroidBridge.saveQueueState();updateTransitionPill();}catch(e){console.error('Queue update failed',e)}}
 function transitionTrackFingerprint(t){return [String(t?.id??''),t?.analyzedAt||0,t?.bpm||0,t?.key||'',t?.energy||0,t?.overallConf||0,JSON.stringify(t?.analysisConfidence||{}),JSON.stringify(t?.beatGrid||{}),t?.introEnd||0,t?.outroStart||0,t?.dropStart||0,t?.breakdownStart||0,t?.mixStart||0,t?.mixDuration||0,t?.introVocalRisk??null,t?.outroVocalRisk??null,t?.vocalRisk??null,t?.vocalRiskUnassessed?1:0].join('|')}
 function updateTransitionPill(){
   const pill=document.getElementById('transitionPill');
@@ -2866,26 +3291,58 @@ function folderOptions(){
   }
   // The phone knows about the folders of videos as well.  A folder of
   // WhatsApp videos has to be listed, or it can never be switched off.
-  const kinds=new Map(),names=new Map();
+  const kinds=new Map(),names=new Map(),videoCounts=new Map(),wanted=new Map();
   for(const root of nativeLibraryRoots()){
     const path=normaliseFolderPath(root&&root.path);
     if(!path)continue;
     kinds.set(path,String(root&&root.kind||'audio'));
     if(root&&root.name)names.set(path,String(root.name));
     if(!counts.has(path))counts.set(path,Number(root&&root.count)||0);
+    if(root&&root.videoCount!=null)videoCounts.set(path,Number(root.videoCount)||0);
+    if(root&&(root.music!=null||root.video!=null)){
+      wanted.set(path,{music:root.music!==false,video:root.video!==false});
+    }
   }
-  return [...counts.entries()].map(([path,count])=>({path,name:names.get(path)||folderName(path),count,kind:kinds.get(path)||'audio'}))
-    .sort((a,b)=>MM_LIBRARY_COLLATOR.compare(a.name,b.name)||MM_LIBRARY_COLLATOR.compare(a.path,b.path));
+  const rows=[...counts.entries()].map(([path,count])=>{
+    const kind=kinds.get(path)||'audio';
+    const want=wanted.get(path)||{music:true,video:true};
+    // A folder that holds only videos has no songs in it, and a folder
+    // that holds only songs has no videos in it.  The two counts are kept
+    // apart, because the two switches are apart.
+    const songCount=kind==='video'?0:count;
+    const videoCount=videoCounts.has(path)?videoCounts.get(path):(kind==='video'?count:0);
+    return {
+      path:path,
+      name:names.get(path)||folderName(path),
+      count:songCount,
+      videoCount:videoCount,
+      kind:kind,
+      music:want.music,
+      video:want.video
+    };
+  });
+  return rows.sort((a,b)=>MM_LIBRARY_COLLATOR.compare(a.name,b.name)||MM_LIBRARY_COLLATOR.compare(a.path,b.path));
 }
 /**
  * Whether a folder is switched off, either on its own or because the
  * folder it sits in was switched off.
+ *
+ * <p>The music and the videos have a list of their own, because they are
+ * two separate switches.  A folder whose videos are switched off still
+ * holds its songs.
+ *
+ * @param kind 'music' or 'video'
+ * @return the paths that are switched off
  */
-function folderOffRules(){
-  if(_folderOffSetCacheRef===_folderOff&&_folderOffSetCache)return _folderOffSetCache;
-  _folderOffSetCacheRef=_folderOff;
-  _folderOffSetCache=new Set((_folderOff||[]).map(normaliseFolderPath).filter(Boolean));
-  return _folderOffSetCache;
+function folderOffRules(kind){
+  const list=kind==='video'?_videoFolderOff:_folderOff;
+  if(kind!=='video'){
+    if(_folderOffSetCacheRef===_folderOff&&_folderOffSetCache)return _folderOffSetCache;
+    _folderOffSetCacheRef=_folderOff;
+    _folderOffSetCache=new Set((_folderOff||[]).map(normaliseFolderPath).filter(Boolean));
+    return _folderOffSetCache;
+  }
+  return new Set((_videoFolderOff||[]).map(normaliseFolderPath).filter(Boolean));
 }
 function folderPathIsExcluded(path,rules){
   let current=normaliseFolderPath(path);
@@ -2897,7 +3354,14 @@ function folderPathIsExcluded(path,rules){
   }
   return false;
 }
-function folderIsOff(path){return folderPathIsExcluded(path,folderOffRules())}
+/**
+ * Whether the music of a folder is switched off.
+ */
+function folderIsOff(path){return folderPathIsExcluded(path,folderOffRules('music'))}
+/**
+ * Whether the videos of a folder are switched off.
+ */
+function videoFolderIsOff(path){return folderPathIsExcluded(path,folderOffRules('video'))}
 /**
  * The name of a folder, without the whole path.
  */
@@ -2909,48 +3373,128 @@ function folderName(path){
 /**
  * Shows the folders and lets the user switch them on and off.
  */
+/**
+ * The choice the person has made about the folders, not yet applied.
+ *
+ * <p>One entry per folder, holding the choice about the music and the
+ * choice about the videos separately.
+ */
+function folderChoiceDraft(){
+  if(!(window._folderChoiceDraft instanceof Map))window._folderChoiceDraft=new Map();
+  return window._folderChoiceDraft;
+}
+/**
+ * Whether the music of a folder is switched off by the choice that has
+ * been applied, or by the folder it sits in.
+ */
+function appliedMusicOff(path){
+  return folderPathIsExcluded(path,folderOffRules('music'));
+}
+/**
+ * Whether the videos of a folder are switched off by the choice that has
+ * been applied, or by the folder it sits in.
+ */
+function appliedVideoOff(path){
+  return folderPathIsExcluded(path,folderOffRules('video'));
+}
+/**
+ * The choice about one folder, as it is now.
+ *
+ * @param f the folder
+ * @return the choice about its music and about its videos
+ */
+function folderChoiceFor(f){
+  const draft=folderChoiceDraft();
+  if(!draft.has(f.path)){
+    // The choice that has been applied wins.  Where there is none, the
+    // phone's own answer is used, so that a folder the phone leaves out
+    // to begin with - the videos of WhatsApp - is out to begin with here
+    // as well.
+    draft.set(f.path,{
+      music:appliedMusicOff(f.path)?false:(f.music!==false),
+      video:appliedVideoOff(f.path)?false:(f.video!==false)
+    });
+  }
+  return draft.get(f.path);
+}
+/**
+ * One row of a folder list.
+ *
+ * @param f the folder
+ * @param kind 'music' or 'video' - which of the two switches the row is for
+ * @return the row, as text
+ */
+function folderRowHtml(f,kind){
+  const choice=folderChoiceFor(f);
+  const on=kind==='video'?choice.video:choice.music;
+  const count=kind==='video'?f.videoCount:f.count;
+  const what=kind==='video'?'video':'music';
+  return `<label class="folder-row${on?'':' is-off'}" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--s);border:1px solid var(--b);border-radius:10px">
+    <input type="checkbox" class="folder-choice" data-kind="${kind}" value="${escHtml(f.path)}" ${on?'checked':''} onchange="updateFolderChoice(this)" aria-label="${escHtml(f.name)} ${what}" style="width:20px;height:20px;accent-color:var(--a);flex:0 0 auto">
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.name)}</span><span style="display:block;font-size:11px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.path)}</span></span>
+    <span class="badge">${count}</span>
+  </label>`;
+}
 function renderFolderChoices(){
   const host=document.getElementById('folderChoices');
+  const videoHost=document.getElementById('videoFolderChoices');
   const summary=document.getElementById('folderSummary');
   if(!host)return;
   const opts=folderOptions();
-  if(!(window._folderChoiceDraft instanceof Map))window._folderChoiceDraft=new Map();
-  const draft=window._folderChoiceDraft;
-  for(const f of opts)if(!draft.has(f.path))draft.set(f.path,!folderIsOff(f.path));
+  folderChoiceDraft();
   const query=(document.getElementById('folderSearch')?.value||'').trim().toLowerCase();
   const filtered=query?opts.filter(f=>(f.name+' '+f.path).toLowerCase().includes(query)):opts;
   const limit=Math.max(100,Number(window._folderVisibleLimit)||100);
   const shown=filtered.slice(0,limit);
+  // The music and the videos are two lists.  A folder that holds both
+  // appears in both, because the two switches are apart.
+  const musicRows=shown.filter(f=>f.kind!=='video');
+  const videoRows=shown.filter(f=>f.kind!=='audio');
   if(!opts.length){
     host.innerHTML='<div style="font-size:12px;color:var(--m)">No folders yet. Scan your library first.</div>';
+    if(videoHost)videoHost.innerHTML='';
     if(summary)summary.textContent='';
     const more=document.getElementById('folderShowMore');if(more)more.style.display='none';
     return;
   }
-  host.innerHTML=shown.map(f=>{
-    const on=draft.get(f.path)!==false;
-    return `<label class="folder-row${on?'':' is-off'}" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--s);border:1px solid var(--b);border-radius:10px">
-      <input type="checkbox" class="folder-choice" value="${escHtml(f.path)}" ${on?'checked':''} onchange="updateFolderChoice(this)" style="width:20px;height:20px;accent-color:var(--a);flex:0 0 auto">
-      <span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.name)}</span><span style="display:block;font-size:11px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(f.path)}</span></span>
-      ${f.kind==='video'?'<span class="q-badge">Videos</span>':''}
-      <span class="badge">${f.count}</span>
-    </label>`;
-  }).join('')||'<div style="font-size:12px;color:var(--m)">No folders match this search.</div>';
+  host.innerHTML=musicRows.map(f=>folderRowHtml(f,'music')).join('')||'<div style="font-size:12px;color:var(--m)">No music folders match this search.</div>';
+  if(videoHost)videoHost.innerHTML=videoRows.map(f=>folderRowHtml(f,'video')).join('')||'<div style="font-size:12px;color:var(--m)">No video folders match this search.</div>';
   const remaining=Math.max(0,filtered.length-shown.length);
   const more=document.getElementById('folderShowMore');
-  if(more){more.style.display=remaining?'inline-flex':'none';more.textContent='Show more folders · '+remaining+' remaining';}
+  if(more){more.style.display=remaining?'inline-flex':'none';more.textContent='Show more folders \u00b7 '+remaining+' remaining';}
   const page=document.getElementById('folderPageSummary');
   if(page)page.textContent=filtered.length?(query?'Showing '+shown.length+' of '+filtered.length+' matching folders':'Showing '+shown.length+' of '+filtered.length+' folders'):'';
+  const draft=folderChoiceDraft();
+  let musicOff=0,videoOff=0;
+  for(const f of opts){
+    const choice=draft.get(f.path);
+    if(!choice)continue;
+    if(!choice.music)musicOff++;
+    if(!choice.video)videoOff++;
+  }
+  const musicSummary=document.getElementById('folderMusicSummary');
+  const videoSummary=document.getElementById('folderVideoSummary');
+  if(musicSummary)musicSummary.textContent=musicOff?musicOff+' off':'All on';
+  if(videoSummary)videoSummary.textContent=videoOff?videoOff+' off':'All on';
   if(summary){
-    const off=[...draft.values()].filter(on=>!on).length;
-    summary.textContent=off?`${opts.length} folders · ${off} off`:`${opts.length} folders · All on`;
+    // Only the kinds that are actually off are named, so the line stays
+    // short enough to read at a glance.
+    const parts=[];
+    if(musicOff)parts.push(musicOff+' music off');
+    if(videoOff)parts.push(videoOff+' video off');
+    summary.textContent=opts.length+' folders'+(parts.length?' \u00b7 '+parts.join(', '):' \u00b7 All on');
   }
 }
 function updateFolderChoice(input){
   if(!input)return;
-  if(!(window._folderChoiceDraft instanceof Map))window._folderChoiceDraft=new Map();
-  window._folderChoiceDraft.set(normaliseFolderPath(input.value),!!input.checked);
+  const path=normaliseFolderPath(input.value);
+  const kind=input.getAttribute('data-kind')==='video'?'video':'music';
+  const draft=folderChoiceDraft();
+  const choice=draft.get(path)||{music:true,video:true};
+  choice[kind]=!!input.checked;
+  draft.set(path,choice);
   input.closest('.folder-row')?.classList.toggle('is-off',!input.checked);
+  renderFolderChoices();
 }
 function searchFolderChoices(value){
   window._folderVisibleLimit=100;
@@ -2966,15 +3510,31 @@ function showMoreFolderChoices(){
 function applyFolderChoices(){
   const options=folderOptions(),optionPaths=new Set(options.map(f=>f.path));
   const draft=window._folderChoiceDraft instanceof Map?window._folderChoiceDraft:new Map();
-  const roots=options.filter(f=>draft.get(f.path)===false).map(f=>f.path);
-  const rootSet=new Set(roots),off=new Set(roots);
-  for(const f of options)if(folderPathIsExcluded(f.path,rootSet))off.add(f.path);
+  // The choice about the music and the choice about the videos are kept
+  // apart, all the way through.
+  const choiceOf=f=>{
+    const held=draft.get(f.path);
+    if(held&&typeof held==='object')return held;
+    // An older draft held only a yes or a no, which meant both kinds.
+    return {music:held!==false,video:held!==false};
+  };
+  const musicRoots=options.filter(f=>!choiceOf(f).music).map(f=>f.path);
+  const videoRoots=options.filter(f=>!choiceOf(f).video).map(f=>f.path);
+  const musicSet=new Set(musicRoots),videoSet=new Set(videoRoots);
+  const musicOff=new Set(musicRoots),videoOff=new Set(videoRoots);
+  for(const f of options){
+    if(folderPathIsExcluded(f.path,musicSet))musicOff.add(f.path);
+    if(folderPathIsExcluded(f.path,videoSet))videoOff.add(f.path);
+  }
   // A previously excluded parent may not be a folder with direct songs, so
   // it has no exact checkbox. Keep it off until every visible descendant is
   // switched back on; this makes the saved choice reversible.
   const staleRules=new Set((_folderOff||[]).map(normaliseFolderPath).filter(path=>path&&!optionPaths.has(path)));
+  const staleVideoRules=new Set((_videoFolderOff||[]).map(normaliseFolderPath).filter(path=>path&&!optionPaths.has(path)));
   const staleHasChildren=new Set(),staleHasOffChildren=new Set();
+  const staleVideoHasChildren=new Set(),staleVideoHasOffChildren=new Set();
   for(const f of options){
+    const choice=choiceOf(f);
     let parent=f.path;
     while(true){
       const cut=parent.lastIndexOf('/');
@@ -2982,23 +3542,48 @@ function applyFolderChoices(){
       parent=parent.slice(0,cut);
       if(staleRules.has(parent)){
         staleHasChildren.add(parent);
-        if(draft.get(f.path)===false)staleHasOffChildren.add(parent);
+        if(!choice.music)staleHasOffChildren.add(parent);
+      }
+      if(staleVideoRules.has(parent)){
+        staleVideoHasChildren.add(parent);
+        if(!choice.video)staleVideoHasOffChildren.add(parent);
       }
     }
   }
   // Preserve an old excluded folder that has disappeared from the scan until
   // the user has switched every surviving child back on. Walk each path's
   // ancestors once rather than rescanning all folders for every old rule.
-  for(const path of staleRules)if(!staleHasChildren.has(path)||staleHasOffChildren.has(path))off.add(path);
-  _folderOff=[...off].filter(Boolean);
-  // The phone is told which of its folders are wanted, so that a folder of
-  // videos the person does not want is left out of the scan itself.
+  for(const path of staleRules)if(!staleHasChildren.has(path)||staleHasOffChildren.has(path))musicOff.add(path);
+  for(const path of staleVideoRules)if(!staleVideoHasChildren.has(path)||staleVideoHasOffChildren.has(path))videoOff.add(path);
+  _folderOff=[...musicOff].filter(Boolean);
+  _videoFolderOff=[...videoOff].filter(Boolean);
+  // The phone is told which of its folders are wanted, and about which
+  // kind, so that a folder of videos the person does not want is left out
+  // of the scan itself while the songs in it stay.
   try{
-    if(typeof AndroidBridge!=='undefined'&&typeof AndroidBridge.setLibraryRootSelected==='function'){
-      for(const f of options)AndroidBridge.setLibraryRootSelected(f.path,draft.get(f.path)!==false);
+    if(typeof AndroidBridge!=='undefined'){
+      const bridge=AndroidBridge;
+      const kindAware=typeof bridge.setLibraryRootKindSelected==='function';
+      const plain=typeof bridge.setLibraryRootSelected==='function';
+      for(const f of options){
+        const choice=choiceOf(f);
+        if(kindAware){
+          bridge.setLibraryRootKindSelected(f.path,'music',choice.music);
+          bridge.setLibraryRootKindSelected(f.path,'video',choice.video);
+        }else if(plain){
+          // The phone does not know about the two kinds yet.  A folder
+          // that is wanted for both kinds is wanted; a folder that is
+          // wanted for one kind only is left to the phone's own rule.
+          const both=choice.music&&choice.video;
+          const neither=!choice.music&&!choice.video;
+          if(both||neither)bridge.setLibraryRootSelected(f.path,both);
+        }
+      }
     }
   }catch(e){}
-  window._folderChoiceDraft=null;
+  // The draft is kept, and seeded from the choice that has just been
+  // applied, so that the switches still show what the person chose.
+  window._folderChoiceDraft=new Map();
   window._folderVisibleLimit=100;
   persistFolderChoices();
   renderFolderChoices();
@@ -3008,19 +3593,39 @@ function applyFolderChoices(){
     ?(window.MixMindDecodeQueue.getStore().getAll()||[])
     :(window._libTracks||[]);
   if(source.length)buildQueueFrom(source);
-  toast(_folderOff.length?_folderOff.length+' folder'+(_folderOff.length===1?'':'s')+' off':'All folders on');
+  const musicOffCount=_folderOff.length,videoOffCount=_videoFolderOff.length;
+  if(!musicOffCount&&!videoOffCount)toast('All folders on');
+  else{
+    const parts=[];
+    if(musicOffCount)parts.push(musicOffCount+' music folder'+(musicOffCount===1?'':'s')+' off');
+    if(videoOffCount)parts.push(videoOffCount+' video folder'+(videoOffCount===1?'':'s')+' off');
+    toast(parts.join(' \u00b7 '));
+  }
 }
 /**
  * Turns every folder back on.
  */
 function clearFolderFilter(){
   _folderOff=[];
+  _videoFolderOff=[];
   try{
-    if(typeof AndroidBridge!=='undefined'&&typeof AndroidBridge.setLibraryRootSelected==='function'){
-      for(const f of folderOptions())AndroidBridge.setLibraryRootSelected(f.path,true);
+    if(typeof AndroidBridge!=='undefined'){
+      const bridge=AndroidBridge;
+      const kindAware=typeof bridge.setLibraryRootKindSelected==='function';
+      const plain=typeof bridge.setLibraryRootSelected==='function';
+      for(const f of folderOptions()){
+        if(kindAware){
+          bridge.setLibraryRootKindSelected(f.path,'music',true);
+          bridge.setLibraryRootKindSelected(f.path,'video',true);
+        }else if(plain){
+          bridge.setLibraryRootSelected(f.path,true);
+        }
+      }
     }
   }catch(e){}
-  window._folderChoiceDraft=null;
+  // The draft is kept, and seeded from the choice that has just been
+  // applied, so that the switches still show what the person chose.
+  window._folderChoiceDraft=new Map();
   window._folderVisibleLimit=100;
   persistFolderChoices();
   renderFolderChoices();
@@ -3041,9 +3646,10 @@ function clearFolderFilter(){
  */
 function persistFolderChoices(){
   const excluded=Array.isArray(_folderOff)?_folderOff.slice():[];
+  const excludedVideo=Array.isArray(_videoFolderOff)?_videoFolderOff.slice():[];
   // The switched-on list is not used any more.  It is written empty so an
   // old rule left on the device cannot hide the library.
-  MMPrefs.setFolders(excluded,[]);
+  MMPrefs.setFolders(excluded,[],excludedVideo);
 }
 /**
  * Restores the folder choices.
@@ -3069,6 +3675,14 @@ function restoreFolderChoices(){
     MMPrefs.setFolders(off,[]);
   }
   _folderOff=off;
+  // The videos are a list of their own, so that a folder whose videos
+  // were switched off keeps its songs.
+  const videoOff=[];
+  for(const e of (native.excludedVideo||[])){
+    const path=normaliseFolderPath(e);
+    if(path)videoOff.push(path);
+  }
+  _videoFolderOff=videoOff;
 }
 function handleDeepLink(){
   try{
@@ -3092,7 +3706,7 @@ function installSwipeGestures(){
   const mini=document.getElementById('miniPlayer');
   attach(mini,(dx,from)=>{if(!dx||from.closest('.auto-ctrls,button,.scrub'))return;window._suppressMiniTapUntil=Date.now()+700;dx<0?nextNative():prevNative()},'.auto-ctrls,button,.scrub');
   const library=document.getElementById('view-library');
-  attach(library,(dx,from)=>{if(!dx)return;const detail=document.getElementById('groupDetail');if(detail&&detail.style.display!=='none'){if(dx>0)closeGroupDetail();return}if(from.closest('#libraryTabs,.lib-bar,button,input,select'))return;const tabs=[...document.querySelectorAll('#libraryTabs .tab')];const at=Math.max(0,tabs.findIndex(t=>t.classList.contains('active')));const next=Math.max(0,Math.min(tabs.length-1,at+(dx<0?1:-1)));if(next!==at)filterLibrary(tabs[next].dataset.filter,tabs[next])},'#libraryTabs,.lib-bar,button,input,select,textarea');
+  attach(library,(dx,from)=>{if(!dx)return;if(document.getElementById('searchPanelBackdrop')?.classList.contains('open'))return;const detail=document.getElementById('groupDetail');if(detail&&detail.style.display!=='none'){if(dx>0)closeGroupDetail();return}if(from.closest('#libraryTabs,.lib-bar,button,input,select'))return;const tabs=[...document.querySelectorAll('#libraryTabs .tab')];const at=Math.max(0,tabs.findIndex(t=>t.classList.contains('active')));const next=Math.max(0,Math.min(tabs.length-1,at+(dx<0?1:-1)));if(next!==at)filterLibrary(tabs[next].dataset.filter,tabs[next])},'#libraryTabs,.lib-bar,button,input,select,textarea');
 }
 window.addEventListener('error', e=>{ try{console.error('MixMind UI error',e.message)}catch(_){} });
 window.addEventListener('DOMContentLoaded',()=>{
@@ -3114,6 +3728,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     syncSettingSwitch('autoTransitionToggle','mm.autoTransitions',true);
     syncSettingSwitch('transitionLogToggle','mm.transitionLog',false);
     syncSettingSwitch('normalizationToggle','mm.normalizationEnabled',false);
+    syncShuffleOrderUI();
     if(prefOn('mm.alwaysRecommended',false))MMPrefs.setBool('mm.autoTransitions',true);
     const m=MMPrefs.str('mm.queueMode','');
     if(m&&['SEQUENTIAL','SHUFFLE','HARMONIC_WALK'].includes(m))_queueMode=m;
@@ -3198,6 +3813,68 @@ function setNormalizationCeiling(value){
   applyNormalizationPreference();
 }
 
+/* ---------- the limit on how long a song may be ---------- */
+/**
+ * Switches the limit on and off.
+ *
+ * <p>The library is drawn again straight away, so the person sees the
+ * change without having to do anything else.
+ */
+function toggleMaxDuration(el){
+  const on=el.classList.toggle('on');
+  el.setAttribute('aria-checked',on?'true':'false');
+  MMPrefs.setBool('mm.maxDurationEnabled',on);
+  syncMaxDurationControl();
+  applyLibraryFilters();
+  toast(on?'Long songs are now left out':'Every song is back');
+}
+/**
+ * Shows the limit in the state it is really in.
+ */
+function syncMaxDurationControl(){
+  const toggle=document.getElementById('maxDurationToggle');
+  const options=document.getElementById('maxDurationOptions');
+  const select=document.getElementById('maxDurationSelect');
+  const label=document.getElementById('maxDurationLabel');
+  const on=maxDurationEnabled();
+  if(toggle){toggle.classList.toggle('on',on);toggle.setAttribute('aria-checked',on?'true':'false')}
+  if(options)options.style.display=on?'flex':'none';
+  if(select)select.value=String(maxDurationSeconds());
+  if(label)label.textContent=maxDurationLabel();
+  updateMaxDurationSummary();
+}
+/**
+ * How the limit is written down for the person.
+ */
+function maxDurationLabel(){
+  const sec=maxDurationSeconds();
+  if(sec%60===0)return (sec/60)+' min';
+  const m=Math.floor(sec/60),r=sec%60;
+  return r?m+' min '+r+' s':m+' min';
+}
+/**
+ * Says how many songs the limit is hiding.
+ */
+function updateMaxDurationSummary(){
+  const host=document.getElementById('maxDurationSummary');
+  if(!host)return;
+  const all=(window._libTracks||[]).filter(matchesFolderFilter);
+  const hidden=all.filter(t=>!matchesDurationFilter(t)).length;
+  host.textContent='Songs longer than '+maxDurationLabel()+' are left out of the library and the queue.'
+    +(hidden?' '+hidden+' '+(hidden===1?'song is':'songs are')+' hidden now.':'')
+    +' The song that is playing is never taken away.';
+}
+/**
+ * Changes how long a song may be.
+ */
+function setMaxDuration(value){
+  const sec=Math.max(30,Math.min(3600,Math.round(Number(value)||360)));
+  MMPrefs.setNum('mm.maxDurationSec',sec);
+  syncMaxDurationControl();
+  applyLibraryFilters();
+  toast('Maximum length '+maxDurationLabel());
+}
+
 /* ---------- named saved mixes ---------- */
 function savedMixList(){const list=MMPrefs.savedMixes();return Array.isArray(list)?list:[]}
 function openMixName(){
@@ -3258,12 +3935,23 @@ function savedMixTracks(mix){
   }
   return found;
 }
+/**
+ * Plays a saved mix.
+ *
+ * <p>Whatever was playing stops first, and the mix begins at once.  The
+ * person asked for the mix, not for the mix to be queued behind the song
+ * that happened to be playing.
+ */
 function playSavedMix(name){
   const mix=savedMixList().find(m=>String(m.name||'')===String(name||''));
   if(!mix)return;
   const tracks=savedMixTracks(mix);
   if(!tracks.length){toast('The songs in this mix are not on this device.');return}
+  // The song that was playing stops now.  The mix takes its place.
+  try{if(window.AndroidBridge&&typeof AndroidBridge.pauseTransport==='function')AndroidBridge.pauseTransport();}catch(e){}
+  try{if(window.AndroidBridge&&typeof AndroidBridge.abandonAudioFocus==='function')AndroidBridge.abandonAudioFocus();}catch(e){}
   _queueTracks=tracks.slice();
+  _queueOrder=tracks.slice();
   _currentIndex=0;
   renderQueue();
   syncQueueNative();
